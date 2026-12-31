@@ -127,7 +127,10 @@
         }
 
         /* Base */
-        html { scroll-behavior: smooth; }
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--page-bg);
+        }
         html, body {
             font-family: var(--font-sans);
             overflow-x: hidden;
@@ -135,7 +138,8 @@
         body {
             background-color: var(--page-bg) !important;
             background-image: var(--page-bg-image) !important;
-            background-attachment: fixed;
+            background-attachment: scroll;
+            background-repeat: no-repeat;
             transition: background-color 0.3s ease, color 0.3s ease;
             -webkit-font-smoothing: antialiased;
             text-rendering: optimizeLegibility;
@@ -4895,7 +4899,9 @@
 
         window.startFirebaseIfReady = startFirebaseIfReady;
 
-        window.onload = function() {
+        function initApp() {
+            if (window.__appInitialized) return;
+            window.__appInitialized = true;
             appData = createEmptyData();
 
             const dateDisplay = document.getElementById('current-date-display');
@@ -4923,8 +4929,19 @@
                 startFirebaseIfReady();
             } else {
                 updateCloudStatus('connecting', 'Memuat Firebase...');
+                setTimeout(function() {
+                    if (!window.firebaseBackend) {
+                        updateCloudStatus('error', 'Firebase Gagal Dimuat');
+                    }
+                }, 15000);
             }
-        };
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp, { once: true });
+        } else {
+            initApp();
+        }
     </script>
 
     <!-- ==================== FIREBASE MODULE (FIRESTORE & AUTH) ==================== -->
