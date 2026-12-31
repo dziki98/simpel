@@ -1646,6 +1646,7 @@
 
         // State aplikasi utama (awal kosong, akan disinkronkan dari Firebase)
         let appData = null;
+        let firebaseSaveQueue = Promise.resolve();
         let hasLoadedInitialData = false;
         let profileDraft = null;
         let gradeCompDraft = [];
@@ -2200,12 +2201,45 @@
             }
         }
 
-        function saveData() {
-            if (window.firebaseBackend && typeof window.firebaseBackend.save === 'function') {
-                window.firebaseBackend.save(appData, updateCloudStatus);
-            } else {
-                showToast('Koneksi Firebase belum siap.', 'error');
+        function saveData(successMessage) {
+            if (!appData || typeof appData !== 'object') {
+                showToast('Tidak ada data aplikasi untuk disimpan.', 'error');
+                return Promise.resolve(false);
             }
+
+            let payload;
+            try {
+                // Bekukan snapshot agar perubahan berikutnya tidak mengubah data
+                // yang sedang dikirim dan urutan simpan tetap konsisten.
+                payload = JSON.parse(JSON.stringify(appData));
+            } catch (error) {
+                updateCloudStatus('error', 'Data Gagal Disiapkan');
+                showToast('Data tidak dapat disiapkan untuk Firebase: ' + error.message, 'error');
+                return Promise.resolve(false);
+            }
+
+            const writePromise = firebaseSaveQueue.then(function() {
+                if (!window.firebaseBackend || typeof window.firebaseBackend.save !== 'function') {
+                    throw new Error('Modul Firebase belum siap. Tunggu status koneksi lalu simpan kembali.');
+                }
+                return window.firebaseBackend.save(payload, updateCloudStatus);
+            });
+            firebaseSaveQueue = writePromise.then(function() {}, function() {});
+
+            return writePromise.then(function(saved) {
+                if (!saved) {
+                    updateCloudStatus('error', 'Belum Tersimpan');
+                    showToast('Data belum tersimpan di Firebase. Periksa status koneksi lalu coba simpan kembali.', 'error');
+                    return false;
+                }
+                updateCloudStatus('connected', 'Tersimpan di Firebase');
+                if (successMessage) showToast(successMessage);
+                return true;
+            }).catch(function(error) {
+                updateCloudStatus('error', 'Gagal Menyimpan');
+                showToast('Gagal menyimpan ke Firebase: ' + (error && error.message ? error.message : error), 'error');
+                return false;
+            });
         }
 
         // ==========================================
@@ -2306,7 +2340,7 @@
                 'Seluruh data profil madrasah, siswa, alumni, nilai, dan absensi di Firebase akan dihapus dan kembali kosong.',
                 function() {
                     appData = createEmptyData();
-                    saveData();
+                    saveData('Semua data berhasil disimpan dalam keadaan kosong ke Firebase.');
                     syncProfileUI();
                     renderProfilSection();
                     renderDashboard();
@@ -2315,7 +2349,6 @@
                     renderNilaiTable();
                     renderAbsensiHarian();
                     renderRekapAbsensi();
-                    showToast('Semua data di Firebase berhasil dikosongkan.');
                 }
             );
         }
@@ -2887,7 +2920,7 @@
             profileDraft.availableClasses = finalAvailableClasses.slice();
             profileDraft.kelasDiampu = finalKelasDiampu.slice();
 
-            saveData();
+            saveData('Profil madrasah dan pengaturan mengajar tersimpan di Firebase.');
             syncThemeUI();
             syncProfileUI();
             renderProfilSection();
@@ -2895,7 +2928,6 @@
             renderNilaiTable();
             renderAbsensiHarian();
             renderRekapAbsensi();
-            showToast('Profil Madrasah & pengaturan mengajar berhasil disimpan ke Firebase!');
         }
 
         function confirmResetSemester() {
@@ -2935,14 +2967,13 @@
                             prof.tahunAjaran = formatTahunAjaran(y1 + '/' + y2, 'Ganjil');
                         }
                     }
-                    saveData();
+                    saveData('Pergantian semester berhasil disimpan ke Firebase.');
                     syncProfileUI();
                     renderProfilSection();
                     renderDashboard();
                     renderNilaiTable();
                     renderAbsensiHarian();
                     renderRekapAbsensi();
-                    showToast('Pergantian semester berhasil diproses!');
                 }
             );
         }
@@ -3426,7 +3457,6 @@
                 if (idx !== -1) {
                     appData.students[idx] = { id: id, nisn: nisn, nama: nama, jk: jk, kelas: kelas };
                 }
-                showToast('Data siswa berhasil diperbarui.');
             } else {
                 appData.students.push({
                     id: generateId('stu'),
@@ -3435,10 +3465,9 @@
                     jk: jk,
                     kelas: kelas
                 });
-                showToast('Siswa baru berhasil ditambahkan.');
             }
 
-            saveData();
+            saveData(id ? 'Data siswa berhasil diperbarui di Firebase.' : 'Siswa baru berhasil disimpan ke Firebase.');
             closeSiswaModal();
             syncProfileUI();
             renderSiswaTable();
@@ -3468,13 +3497,12 @@
                             delete appData.attendance[dates[i]][id];
                         }
                     }
-                    saveData();
+                    saveData('Data siswa dan rekam terkait berhasil dihapus dari Firebase.');
                     renderSiswaTable();
                     renderDashboard();
                     renderNilaiTable();
                     renderAbsensiHarian();
                     renderRekapAbsensi();
-                    showToast('Data siswa berhasil dihapus.');
                 }
             );
         }
@@ -3496,12 +3524,11 @@
             if (prof.availableClasses.indexOf(targetKelas) === -1) prof.availableClasses.push(targetKelas);
             if (prof.kelasDiampu.indexOf(targetKelas) === -1) prof.kelasDiampu.push(targetKelas);
 
-            saveData();
+            saveData(alum.nama + ' berhasil dikembalikan ke siswa aktif dan tersimpan di Firebase.');
             syncProfileUI();
             renderSiswaTable();
             renderAlumniTable();
             renderDashboard();
-            showToast(alum.nama + ' dikembalikan ke siswa aktif.');
         }
 
         function deleteAlumni(id) {
@@ -3512,10 +3539,9 @@
                 'Arsip alumni "' + a.nama + '" akan dihapus permanen.',
                 function() {
                     appData.alumni = appData.alumni.filter(function(item) { return item.id !== id; });
-                    saveData();
+                    saveData('Data alumni berhasil dihapus dari Firebase.');
                     renderSiswaTable();
                     renderAlumniTable();
-                    showToast('Data alumni dihapus.');
                 }
             );
         }
@@ -3652,7 +3678,7 @@
             }
 
             excelImportBuffer = [];
-            saveData();
+            saveData(added + ' siswa berhasil diimpor dan disimpan ke Firebase.');
             closeSiswaModal();
             syncProfileUI();
             renderSiswaTable();
@@ -3660,7 +3686,6 @@
             renderNilaiTable();
             renderAbsensiHarian();
             renderRekapAbsensi();
-            showToast(added + ' siswa berhasil diimport dari Excel!');
         }
 
         function exportSiswaExcel() {
@@ -3867,7 +3892,7 @@
                         appData.students[i].kelas = tujuan;
                     }
                 }
-                saveData();
+                saveData(selectedIds.length + ' siswa berhasil dinaikkan ke kelas ' + tujuan + ' dan tersimpan di Firebase.');
                 closeKenaikanModal();
                 syncProfileUI();
                 renderSiswaTable();
@@ -3875,7 +3900,6 @@
                 renderNilaiTable();
                 renderAbsensiHarian();
                 renderRekapAbsensi();
-                showToast(selectedIds.length + ' siswa berhasil dinaikkan ke Kelas ' + tujuan + '.');
             } else {
                 const thnEl = document.getElementById('lulus-tahun-input');
                 const tahunLulus = thnEl && thnEl.value.trim() ? thnEl.value.trim() : String(new Date().getFullYear());
@@ -3898,7 +3922,7 @@
                     }
                 }
                 appData.students = remaining;
-                saveData();
+                saveData(selectedIds.length + ' siswa berhasil diluluskan dan tersimpan di Firebase.');
                 closeKenaikanModal();
                 syncProfileUI();
                 renderSiswaTable();
@@ -3907,7 +3931,6 @@
                 renderNilaiTable();
                 renderAbsensiHarian();
                 renderRekapAbsensi();
-                showToast(selectedIds.length + ' siswa berhasil diluluskan ke arsip Alumni.');
             }
         }
 
@@ -4012,11 +4035,10 @@
                 });
             }
 
-            saveData();
+            saveData('Pengaturan jenis penilaian ' + mapel + ' kelas ' + kelas + ' tersimpan di Firebase.');
             closePengaturanNilaiModal();
             renderNilaiTable();
             renderDashboard();
-            showToast('Pengaturan jenis penilaian ' + mapel + ' Kelas ' + kelas + ' disimpan.');
         }
 
         function renderNilaiTable() {
@@ -4165,9 +4187,8 @@
                 }
             }
 
-            saveData();
+            saveData('Nilai ' + mapel + ' kelas ' + kelas + ' berhasil disimpan ke Firebase.');
             renderDashboard();
-            showToast('Nilai ' + mapel + ' Kelas ' + kelas + ' berhasil disimpan!');
         }
 
         function exportNilaiCSV() {
@@ -4350,12 +4371,11 @@
                 appData.attendance[tanggal][sid] = { status: status };
             }
 
-            saveData();
-            renderDashboard();
-            renderRekapAbsensi();
             const mapelEl = document.getElementById('absen-mapel');
             const mapelName = mapelEl && mapelEl.value ? (' - ' + mapelEl.value) : '';
-            showToast('Absensi Kelas ' + kelas + mapelName + ' tanggal ' + formatTanggalID(tanggal) + ' berhasil disimpan!');
+            saveData('Absensi kelas ' + kelas + mapelName + ' tanggal ' + formatTanggalID(tanggal) + ' berhasil disimpan ke Firebase.');
+            renderDashboard();
+            renderRekapAbsensi();
         }
 
         function getRekapAbsensiData(kelasFilter) {
