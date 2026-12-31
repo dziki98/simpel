@@ -754,10 +754,14 @@
                     <!-- Panel Input Harian -->
                     <div id="panel-absen-harian" class="space-y-4">
                         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
                                     <input id="absen-tanggal" type="date" onchange="renderAbsensiHarian()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                                    <select id="absen-mapel" onchange="onAbsenMapelChange()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></select>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
@@ -1090,12 +1094,15 @@
             { id: 'uas', name: 'UAS', weight: 40 }
         ];
 
-        const DEFAULT_AVAILABLE_CLASSES = ['1', '2', '3', '4', '5', '6'];
+        // Kelas tidak lagi memakai default bawaan; daftar kelas diambil dari data siswa yang diupload
+        const DEFAULT_AVAILABLE_CLASSES = [];
 
         const LEGACY_DEFAULT_AVAILABLE_CLASSES = [
             'VII-A', 'VII-B', 'VIII-A', 'VIII-B', 'IX-A', 'IX-B',
             'X-A', 'X-B', 'XI-A', 'XI-B', 'XII-A', 'XII-B'
         ];
+
+        const REMOVED_PLAIN_CLASSES = ['1', '2', '3', '4', '5', '6'];
 
         const QUICK_MAPEL_SUGGESTIONS = [
             "Al-Qur'an Hadis", 'Akidah Akhlak', 'Fikih', 'SKI',
@@ -1224,37 +1231,77 @@
             if (!Array.isArray(appData.profile.availableClasses)) appData.profile.availableClasses = [];
             if (!Array.isArray(appData.profile.kelasDiampu)) appData.profile.kelasDiampu = [];
 
-            // Madrasah Ibtidaiyah: hapus kelas lama VII-A s/d XII-B dan sediakan kelas 1-6
+            const sortKelasNames = function(list) {
+                return list.slice().sort(function(a, b) {
+                    return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+                });
+            };
             const isLegacyKelas = function(k) {
                 return LEGACY_DEFAULT_AVAILABLE_CLASSES.indexOf(String(k)) !== -1;
             };
-            const mergedAvailable = DEFAULT_AVAILABLE_CLASSES.slice();
-            appData.profile.availableClasses.concat(appData.profile.kelasDiampu).forEach(function(k) {
-                const name = String(k || '').trim();
-                if (!name || isLegacyKelas(name)) return;
-                if (mergedAvailable.indexOf(name) === -1) mergedAvailable.push(name);
-            });
-            appData.profile.availableClasses = mergedAvailable;
-            appData.profile.kelasDiampu = appData.profile.kelasDiampu.filter(function(k) {
-                return !isLegacyKelas(String(k));
-            });
+            const isPlainNumberKelas = function(k) {
+                return REMOVED_PLAIN_CLASSES.indexOf(String(k).trim()) !== -1;
+            };
+            const isRemovedDefaultKelas = function(k) {
+                return isLegacyKelas(k) || isPlainNumberKelas(k);
+            };
 
-            // Kompatibilitas data lama: mapel berupa string diubah menjadi objek { nama, kelas }
-            const defaultMapelKelas = appData.profile.kelasDiampu.length > 0
-                ? appData.profile.kelasDiampu.slice()
+            // Daftar kelas hanya dari kelas yang pernah diinput/upload (profil + data siswa)
+            const available = [];
+            const addAvailable = function(k) {
+                const name = String(k || '').trim();
+                if (!name || isRemovedDefaultKelas(name) || available.indexOf(name) !== -1) return;
+                available.push(name);
+            };
+            appData.profile.availableClasses.forEach(addAvailable);
+            appData.profile.kelasDiampu.forEach(addAvailable);
+            (appData.students || []).forEach(function(s) {
+                if (s && s.kelas) addAvailable(s.kelas);
+            });
+            appData.profile.availableClasses = sortKelasNames(available);
+
+            const existingDiampu = appData.profile.kelasDiampu
+                .map(function(k) { return String(k); })
+                .filter(function(k) { return k && !isRemovedDefaultKelas(k); });
+            const mapPlainNumberToKelas = function(num) {
+                const prefix = String(num);
+                return appData.profile.availableClasses.filter(function(k) {
+                    return k === prefix || k.charAt(0) === prefix;
+                });
+            };
+            const defaultMapelKelas = existingDiampu.length > 0
+                ? existingDiampu.slice()
                 : appData.profile.availableClasses.slice();
+
+            // Kompatibilitas data lama: mapel string / kelas default lama dimigrasikan
             appData.profile.mapelList = appData.profile.mapelList.map(function(item) {
                 if (typeof item === 'string') {
                     return { nama: item.trim(), kelas: defaultMapelKelas.slice() };
                 }
                 if (item && typeof item === 'object') {
                     const nama = String(item.nama || item.name || '').trim();
-                    const rawKelas = Array.isArray(item.kelas) ? item.kelas : defaultMapelKelas.slice();
-                    const hadLegacy = rawKelas.some(function(k) { return isLegacyKelas(String(k)); });
-                    const kelas = rawKelas
-                        .map(function(k) { return String(k); })
-                        .filter(function(k) { return k && !isLegacyKelas(k); });
-                    if (hadLegacy && kelas.length === 0) {
+                    if (!Array.isArray(item.kelas)) {
+                        return { nama: nama, kelas: defaultMapelKelas.slice() };
+                    }
+                    const kelas = [];
+                    let hadRemoved = false;
+                    item.kelas.forEach(function(raw) {
+                        const k = String(raw || '').trim();
+                        if (!k) return;
+                        if (isLegacyKelas(k)) {
+                            hadRemoved = true;
+                            return;
+                        }
+                        if (isPlainNumberKelas(k)) {
+                            hadRemoved = true;
+                            mapPlainNumberToKelas(k).forEach(function(mapped) {
+                                if (kelas.indexOf(mapped) === -1) kelas.push(mapped);
+                            });
+                            return;
+                        }
+                        if (kelas.indexOf(k) === -1) kelas.push(k);
+                    });
+                    if (hadRemoved && kelas.length === 0 && item.kelas.length > 0) {
                         return { nama: nama, kelas: defaultMapelKelas.slice() };
                     }
                     return { nama: nama, kelas: kelas };
@@ -1264,7 +1311,7 @@
                 return item && item.nama;
             });
 
-            // Kelas pada mapel otomatis masuk daftar kelas tersedia
+            // Kelas yang dipilih pada mapel otomatis masuk daftar kelas tersedia
             appData.profile.mapelList.forEach(function(m) {
                 (m.kelas || []).forEach(function(k) {
                     if (appData.profile.availableClasses.indexOf(k) === -1) {
@@ -1272,8 +1319,9 @@
                     }
                 });
             });
+            appData.profile.availableClasses = sortKelasNames(appData.profile.availableClasses);
 
-            // Kelas yang diajar ditentukan dari gabungan kelas semua mapel di profil
+            // Kelas yang diajar = gabungan kelas semua mapel di profil
             if (appData.profile.mapelList.length > 0) {
                 const unionKelas = [];
                 appData.profile.mapelList.forEach(function(m) {
@@ -1281,7 +1329,9 @@
                         if (unionKelas.indexOf(k) === -1) unionKelas.push(k);
                     });
                 });
-                appData.profile.kelasDiampu = unionKelas;
+                appData.profile.kelasDiampu = sortKelasNames(unionKelas);
+            } else {
+                appData.profile.kelasDiampu = sortKelasNames(existingDiampu);
             }
             if (appData.profile.yayasan === undefined) appData.profile.yayasan = '';
             if (appData.profile.npsn === undefined) appData.profile.npsn = '';
@@ -1724,22 +1774,13 @@
             populateSelectOptions('siswa-kelas', kelasForInput);
             populateSelectOptions('rekap-absen-kelas', kelasList, 'Semua Kelas');
 
-            const absenKelasEl = document.getElementById('absen-kelas');
-            if (absenKelasEl) {
-                if (kelasList.length === 0) {
-                    absenKelasEl.innerHTML = '<option value="">Belum ada kelas (Atur di Profil)</option>';
-                    absenKelasEl.value = '';
-                } else {
-                    populateSelectOptions('absen-kelas', kelasList);
-                }
-            }
-
             syncNilaiFilterOptions();
+            syncAbsenFilterOptions();
             refreshIcons();
         }
 
-        function populateNilaiMapelOptions() {
-            const mapelEl = document.getElementById('nilai-filter-mapel');
+        function populateMapelSelectOptions(selectId) {
+            const mapelEl = document.getElementById(selectId);
             if (!mapelEl) return;
             const names = getMapelList();
             if (names.length === 0) {
@@ -1754,32 +1795,42 @@
             mapelEl.value = (prev && names.indexOf(prev) !== -1) ? prev : names[0];
         }
 
-        function populateNilaiKelasOptions() {
-            const mapelEl = document.getElementById('nilai-filter-mapel');
-            const kelasEl = document.getElementById('nilai-filter-kelas');
+        function populateKelasSelectByMapel(kelasSelectId, mapelSelectId) {
+            const mapelEl = document.getElementById(mapelSelectId);
+            const kelasEl = document.getElementById(kelasSelectId);
             if (!kelasEl) return;
             const mapel = mapelEl ? mapelEl.value : '';
             const kelasList = mapel ? getSortedKelas(getMapelKelasList(mapel)) : getSortedKelas(getKelasDiampu());
             if (kelasList.length === 0) {
-                kelasEl.innerHTML = '<option value="">' + (mapel ? 'Belum ada kelas untuk mapel ini' : 'Belum ada kelas (Atur di Profil)') + '</option>';
+                kelasEl.innerHTML = '<option value="">' + (mapel ? 'Belum ada kelas untuk mapel ini' : 'Belum ada kelas (Import Data Siswa)') + '</option>';
                 kelasEl.value = '';
                 return;
             }
-            populateSelectOptions('nilai-filter-kelas', kelasList);
+            populateSelectOptions(kelasSelectId, kelasList);
         }
 
         function syncNilaiFilterOptions() {
-            populateNilaiMapelOptions();
-            populateNilaiKelasOptions();
+            populateMapelSelectOptions('nilai-filter-mapel');
+            populateKelasSelectByMapel('nilai-filter-kelas', 'nilai-filter-mapel');
         }
 
         function onNilaiMapelChange() {
-            populateNilaiKelasOptions();
+            populateKelasSelectByMapel('nilai-filter-kelas', 'nilai-filter-mapel');
             renderNilaiTable();
         }
 
         function onNilaiKelasChange() {
             renderNilaiTable();
+        }
+
+        function syncAbsenFilterOptions() {
+            populateMapelSelectOptions('absen-mapel');
+            populateKelasSelectByMapel('absen-kelas', 'absen-mapel');
+        }
+
+        function onAbsenMapelChange() {
+            populateKelasSelectByMapel('absen-kelas', 'absen-mapel');
+            renderAbsensiHarian();
         }
 
         function populateTahunPelajaranOptions(selectedYear) {
@@ -1941,7 +1992,7 @@
             if (!container || !profileDraft) return;
             if (!Array.isArray(profileDraft.newMapelKelas)) profileDraft.newMapelKelas = [];
             if (profileDraft.availableClasses.length === 0) {
-                container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Belum ada pilihan kelas. Tambahkan kelas di bawah.</span>';
+                container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Belum ada kelas. Import data siswa terlebih dahulu agar daftar kelas muncul.</span>';
                 return;
             }
             container.innerHTML = profileDraft.availableClasses.map(function(k, idx) {
@@ -2260,25 +2311,32 @@
         // 6. PERHITUNGAN NILAI & DASHBOARD
         // ==========================================
         function calculateFinalGrade(gradeObj) {
-            if (!gradeObj || typeof gradeObj !== 'object') return 0;
+            if (!gradeObj || typeof gradeObj !== 'object') return null;
             const comps = getGradeComponents();
             let total = 0;
             let totalWeight = 0;
+            let hasValue = false;
             for (let i = 0; i < comps.length; i++) {
                 const c = comps[i];
-                const raw = Number(gradeObj[c.id]);
-                const val = isNaN(raw) ? 0 : raw;
+                const rawVal = gradeObj[c.id];
+                const hasRaw = rawVal !== '' && rawVal !== null && rawVal !== undefined && !isNaN(Number(rawVal));
+                const raw = hasRaw ? Number(rawVal) : 0;
+                if (hasRaw) hasValue = true;
                 const w = Number(c.weight) || 0;
-                total += val * (w / 100);
+                total += raw * (w / 100);
                 totalWeight += w;
             }
+            if (!hasValue) return null;
             if (totalWeight > 0 && totalWeight !== 100) {
                 total = total * (100 / totalWeight);
+            } else if (totalWeight === 0) {
+                return 0;
             }
             return Number(total.toFixed(1));
         }
 
         function getPredikat(score) {
+            if (score === null || score === undefined) return { label: '-', cls: 'bg-slate-100 text-slate-500' };
             if (score >= 90) return { label: 'A', cls: 'bg-emerald-50 text-emerald-700' };
             if (score >= 80) return { label: 'B', cls: 'bg-sky-50 text-sky-700' };
             if (score >= 70) return { label: 'C', cls: 'bg-amber-50 text-amber-700' };
@@ -2292,7 +2350,8 @@
             for (let i = 0; i < mapels.length; i++) {
                 const m = mapels[i];
                 if (grades[m] && grades[m][studentId]) {
-                    vals.push(calculateFinalGrade(grades[m][studentId]));
+                    const score = calculateFinalGrade(grades[m][studentId]);
+                    if (score !== null) vals.push(score);
                 }
             }
             if (vals.length === 0) return null;
@@ -2319,14 +2378,16 @@
                     const g = mapelGrades[students[j].id];
                     if (g) {
                         const score = calculateFinalGrade(g);
-                        allScores.push(score);
-                        if (score >= kkm) tuntasCount++;
+                        if (score !== null) {
+                            allScores.push(score);
+                            if (score >= kkm) tuntasCount++;
+                        }
                     }
                 }
             }
             const avgAll = allScores.length > 0
                 ? (allScores.reduce(function(a, b) { return a + b; }, 0) / allScores.length).toFixed(1)
-                : '0.0';
+                : '-';
             const tuntasPct = allScores.length > 0 ? Math.round((tuntasCount / allScores.length) * 100) : 0;
 
             const statRata = document.getElementById('stat-rata-nilai');
@@ -2411,9 +2472,12 @@
                 const vals = [];
                 for (let i = 0; i < students.length; i++) {
                     const g = mapelGrades[students[i].id];
-                    if (g) vals.push(calculateFinalGrade(g));
+                    if (g) {
+                        const score = calculateFinalGrade(g);
+                        if (score !== null) vals.push(score);
+                    }
                 }
-                if (vals.length === 0) return 0;
+                if (vals.length === 0) return null;
                 return Number((vals.reduce(function(a, b) { return a + b; }, 0) / vals.length).toFixed(1));
             }) : [0];
 
@@ -3311,8 +3375,13 @@
             tbody.innerHTML = students.map(function(s) {
                 const g = mapelGrades[s.id] || {};
                 const finalScore = calculateFinalGrade(g);
+                const hasScore = finalScore !== null;
                 const pred = getPredikat(finalScore);
-                const isTuntas = finalScore >= kkm;
+                const isTuntas = hasScore && finalScore >= kkm;
+                const statusCls = hasScore
+                    ? (isTuntas ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700')
+                    : 'bg-slate-100 text-slate-500';
+                const statusLabel = hasScore ? (isTuntas ? 'Tuntas' : 'Remedial') : '-';
 
                 const inputsHtml = comps.map(function(c) {
                     const val = (g[c.id] !== undefined && g[c.id] !== null) ? g[c.id] : '';
@@ -3327,9 +3396,9 @@
                     '<p class="text-[11px] font-mono text-slate-400">NISN: ' + escapeHTML(s.nisn) + '</p>' +
                     '</td>' +
                     inputsHtml +
-                    '<td class="px-4 py-3 text-center font-bold text-slate-900" id="nilai-akhir-' + escapeHTML(s.id) + '">' + finalScore.toFixed(1) + '</td>' +
+                    '<td class="px-4 py-3 text-center font-bold text-slate-900" id="nilai-akhir-' + escapeHTML(s.id) + '">' + (hasScore ? finalScore.toFixed(1) : '-') + '</td>' +
                     '<td class="px-4 py-3 text-center"><span id="nilai-pred-' + escapeHTML(s.id) + '" class="px-2.5 py-0.5 rounded-full font-bold ' + pred.cls + '">' + pred.label + '</span></td>' +
-                    '<td class="px-5 py-3 text-center"><span id="nilai-status-' + escapeHTML(s.id) + '" class="px-2.5 py-0.5 rounded-full font-semibold ' + (isTuntas ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (isTuntas ? 'Tuntas' : 'Remedial') + '</span></td>' +
+                    '<td class="px-5 py-3 text-center"><span id="nilai-status-' + escapeHTML(s.id) + '" class="px-2.5 py-0.5 rounded-full font-semibold ' + statusCls + '">' + statusLabel + '</span></td>' +
                     '</tr>';
             }).join('');
         }
@@ -3341,15 +3410,19 @@
             const obj = {};
             for (let i = 0; i < inputs.length; i++) {
                 const compId = inputs[i].getAttribute('data-comp');
-                const v = inputs[i].value === '' ? 0 : Math.min(100, Math.max(0, Number(inputs[i].value) || 0));
-                obj[compId] = v;
+                const rawValue = inputs[i].value.trim();
+                if (rawValue === '') continue;
+                const num = Number(rawValue);
+                if (isNaN(num)) continue;
+                obj[compId] = Math.min(100, Math.max(0, num));
             }
             const score = calculateFinalGrade(obj);
+            const hasScore = score !== null;
             const pred = getPredikat(score);
-            const isTuntas = score >= kkm;
+            const isTuntas = hasScore && score >= kkm;
 
             const finalEl = document.getElementById('nilai-akhir-' + stuId);
-            if (finalEl) finalEl.textContent = score.toFixed(1);
+            if (finalEl) finalEl.textContent = hasScore ? score.toFixed(1) : '-';
             const predEl = document.getElementById('nilai-pred-' + stuId);
             if (predEl) {
                 predEl.textContent = pred.label;
@@ -3357,8 +3430,10 @@
             }
             const statusEl = document.getElementById('nilai-status-' + stuId);
             if (statusEl) {
-                statusEl.textContent = isTuntas ? 'Tuntas' : 'Remedial';
-                statusEl.className = 'px-2.5 py-0.5 rounded-full font-semibold ' + (isTuntas ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
+                statusEl.textContent = hasScore ? (isTuntas ? 'Tuntas' : 'Remedial') : '-';
+                statusEl.className = 'px-2.5 py-0.5 rounded-full font-semibold ' + (hasScore
+                    ? (isTuntas ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700')
+                    : 'bg-slate-100 text-slate-500');
             }
         }
 
@@ -3383,10 +3458,17 @@
                     const obj = {};
                     for (let j = 0; j < inputs.length; j++) {
                         const compId = inputs[j].getAttribute('data-comp');
-                        const val = inputs[j].value === '' ? 0 : Math.min(100, Math.max(0, Number(inputs[j].value) || 0));
-                        obj[compId] = val;
+                        const rawValue = inputs[j].value.trim();
+                        if (rawValue === '') continue;
+                        const num = Number(rawValue);
+                        if (isNaN(num)) continue;
+                        obj[compId] = Math.min(100, Math.max(0, num));
                     }
-                    appData.grades[mapel][sid] = obj;
+                    if (Object.keys(obj).length > 0) {
+                        appData.grades[mapel][sid] = obj;
+                    } else {
+                        delete appData.grades[mapel][sid];
+                    }
                 }
             }
 
@@ -3416,13 +3498,15 @@
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
                 const score = calculateFinalGrade(g);
+                const hasScore = score !== null;
                 const row = [s.nisn, s.nama];
                 for (let j = 0; j < comps.length; j++) {
-                    row.push(g[comps[j].id] !== undefined ? g[comps[j].id] : 0);
+                    const val = g[comps[j].id];
+                    row.push(val !== undefined && val !== null && val !== '' ? val : '');
                 }
-                row.push(score.toFixed(1));
+                row.push(hasScore ? score.toFixed(1) : '');
                 row.push(getPredikat(score).label);
-                row.push(score >= kkm ? 'Tuntas' : 'Remedial');
+                row.push(hasScore ? (score >= kkm ? 'Tuntas' : 'Remedial') : '-');
                 rows.push(row);
             }
             downloadCSV('Nilai_' + mapel.replace(/\s+/g, '_') + '_' + kelas + '.csv', rows);
@@ -3479,7 +3563,7 @@
             const dayRec = (appData.attendance && appData.attendance[tanggal]) ? appData.attendance[tanggal] : {};
 
             tbody.innerHTML = students.map(function(s) {
-                const rec = dayRec[s.id] || { status: 'H', note: '' };
+                const rec = dayRec[s.id] || { status: '', note: '' };
                 const statusList = [
                     { code: 'H', label: 'H', active: 'bg-emerald-600 text-white border-emerald-600' },
                     { code: 'S', label: 'S', active: 'bg-amber-500 text-white border-amber-500' },
@@ -3565,16 +3649,24 @@
             const rows = document.querySelectorAll('tr[data-absen-row]');
             for (let i = 0; i < rows.length; i++) {
                 const sid = rows[i].getAttribute('data-absen-row');
-                const status = rows[i].getAttribute('data-selected-status') || 'H';
+                const status = rows[i].getAttribute('data-selected-status') || '';
                 const noteInp = rows[i].querySelector('input[data-absen-note]');
                 const note = noteInp ? noteInp.value.trim() : '';
+                if (!status) {
+                    if (appData.attendance[tanggal] && appData.attendance[tanggal][sid]) {
+                        delete appData.attendance[tanggal][sid];
+                    }
+                    continue;
+                }
                 appData.attendance[tanggal][sid] = { status: status, note: note };
             }
 
             saveData();
             renderDashboard();
             renderRekapAbsensi();
-            showToast('Absensi Kelas ' + kelas + ' tanggal ' + formatTanggalID(tanggal) + ' berhasil disimpan!');
+            const mapelEl = document.getElementById('absen-mapel');
+            const mapelName = mapelEl && mapelEl.value ? (' - ' + mapelEl.value) : '';
+            showToast('Absensi Kelas ' + kelas + mapelName + ' tanggal ' + formatTanggalID(tanggal) + ' berhasil disimpan!');
         }
 
         function getRekapAbsensiData(kelasFilter) {
@@ -3765,22 +3857,28 @@
             aoa.push(header);
 
             let sumFinal = 0;
+            let countFinal = 0;
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
                 const score = calculateFinalGrade(g);
-                sumFinal += score;
+                const hasScore = score !== null;
+                if (hasScore) {
+                    sumFinal += score;
+                    countFinal++;
+                }
                 const row = [i + 1, s.nisn, s.nama];
                 for (let j = 0; j < comps.length; j++) {
-                    row.push(g[comps[j].id] !== undefined ? Number(g[comps[j].id]) : 0);
+                    const val = g[comps[j].id];
+                    row.push(val !== undefined && val !== null && val !== '' ? Number(val) : '');
                 }
-                row.push(score);
+                row.push(hasScore ? score : '');
                 row.push(getPredikat(score).label);
-                row.push(score >= kkm ? 'Tuntas' : 'Remedial');
+                row.push(hasScore ? (score >= kkm ? 'Tuntas' : 'Remedial') : '-');
                 aoa.push(row);
             }
 
-            const avgKelas = students.length > 0 ? Number((sumFinal / students.length).toFixed(1)) : 0;
+            const avgKelas = countFinal > 0 ? Number((sumFinal / countFinal).toFixed(1)) : '';
             const avgRow = ['', '', 'Rata-rata Kelas'];
             for (let j = 0; j < comps.length; j++) avgRow.push('');
             avgRow.push(avgKelas, '', '');
@@ -3846,22 +3944,28 @@
             const head = [['No', 'NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name + '\n(' + c.weight + '%)'; })).concat(['Akhir', 'Pred', 'Status'])];
             const body = [];
             let sumFinal = 0;
+            let countFinal = 0;
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
                 const score = calculateFinalGrade(g);
-                sumFinal += score;
+                const hasScore = score !== null;
+                if (hasScore) {
+                    sumFinal += score;
+                    countFinal++;
+                }
                 const row = [i + 1, s.nisn, s.nama];
                 for (let j = 0; j < comps.length; j++) {
-                    row.push(g[comps[j].id] !== undefined ? g[comps[j].id] : 0);
+                    const val = g[comps[j].id];
+                    row.push(val !== undefined && val !== null && val !== '' ? val : '');
                 }
-                row.push(score.toFixed(1));
+                row.push(hasScore ? score.toFixed(1) : '-');
                 row.push(getPredikat(score).label);
-                row.push(score >= kkm ? 'Tuntas' : 'Remedial');
+                row.push(hasScore ? (score >= kkm ? 'Tuntas' : 'Remedial') : '-');
                 body.push(row);
             }
 
-            const avgKelas = students.length > 0 ? (sumFinal / students.length).toFixed(1) : '0.0';
+            const avgKelas = countFinal > 0 ? (sumFinal / countFinal).toFixed(1) : '-';
             const avgRow = ['', '', 'Rata-rata Kelas'];
             for (let j = 0; j < comps.length; j++) avgRow.push('');
             avgRow.push(avgKelas, '', '');
@@ -3889,8 +3993,10 @@
             }
             const tglEl = document.getElementById('absen-tanggal');
             const kelasEl = document.getElementById('absen-kelas');
+            const mapelEl = document.getElementById('absen-mapel');
             const tanggal = tglEl ? tglEl.value : getTodayISO();
             const kelas = kelasEl ? kelasEl.value : '';
+            const mapel = mapelEl ? mapelEl.value : '';
             if (!kelas) {
                 showToast('Pilih kelas terlebih dahulu.', 'error');
                 return;
@@ -3908,15 +4014,15 @@
                 [kop.alamat],
                 [''],
                 ['DAFTAR HADIR HARIAN SISWA'],
-                ['Kelas: ' + kelas + '  |  Tanggal: ' + formatTanggalID(tanggal) + '  |  ' + kop.tahun],
+                ['Mata Pelajaran: ' + (mapel || '-') + '  |  Kelas: ' + kelas + '  |  Tanggal: ' + formatTanggalID(tanggal) + '  |  ' + kop.tahun],
                 [''],
                 ['No', 'NISN', 'Nama Lengkap', 'L/P', 'Status', 'Catatan']
             ];
 
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
-                const rec = dayRec[s.id] || { status: 'H', note: '' };
-                aoa.push([i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || rec.status, rec.note || '']);
+                const rec = dayRec[s.id] || { status: '', note: '' };
+                aoa.push([i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || '', rec.note || '']);
             }
 
             aoa.push(['']);
@@ -3947,8 +4053,10 @@
             }
             const tglEl = document.getElementById('absen-tanggal');
             const kelasEl = document.getElementById('absen-kelas');
+            const mapelEl = document.getElementById('absen-mapel');
             const tanggal = tglEl ? tglEl.value : getTodayISO();
             const kelas = kelasEl ? kelasEl.value : '';
+            const mapel = mapelEl ? mapelEl.value : '';
             if (!kelas) {
                 showToast('Pilih kelas terlebih dahulu.', 'error');
                 return;
@@ -3961,8 +4069,10 @@
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(9);
-            doc.text('Kelas : ' + kelas + '   |   Tanggal : ' + formatTanggalID(tanggal), 14, y);
+            doc.text('Mata Pelajaran : ' + (mapel || '-'), 14, y);
             doc.text(kop.tahun, 130, y);
+            y += 5;
+            doc.text('Kelas : ' + kelas + '   |   Tanggal : ' + formatTanggalID(tanggal), 14, y);
             y += 5;
 
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
@@ -3970,8 +4080,8 @@
             const statusText = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alpha' };
 
             const body = students.map(function(s, i) {
-                const rec = dayRec[s.id] || { status: 'H', note: '' };
-                return [i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || rec.status, rec.note || ''];
+                const rec = dayRec[s.id] || { status: '', note: '' };
+                return [i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || '', rec.note || ''];
             });
 
             doc.autoTable({
