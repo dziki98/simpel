@@ -973,7 +973,7 @@
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Pengaturan Jenis Penilaian</h3>
-                    <p id="pengaturan-nilai-subtitle" class="text-xs text-slate-500">Tambah atau hapus jenis penilaian untuk kelas terpilih</p>
+                    <p id="pengaturan-nilai-subtitle" class="text-xs text-slate-500">Tambah atau hapus jenis penilaian untuk kelas dan mata pelajaran terpilih</p>
                 </div>
                 <button type="button" onclick="closePengaturanNilaiModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -1209,6 +1209,7 @@
                     return { id: c.id, name: c.name, weight: c.weight };
                 }),
                 gradeComponentsByClass: {},
+                gradeComponentsByClassMapel: {},
                 grades: {},
                 attendance: {}
             };
@@ -1400,15 +1401,24 @@
             return sel ? sel.value : '';
         }
 
-        function getGradeComponents(kelas) {
+        function getSelectedNilaiMapel() {
+            const sel = document.getElementById('nilai-filter-mapel');
+            return sel ? sel.value : '';
+        }
+
+        function getGradeComponents(kelas, mapel) {
             if (!appData || typeof appData !== 'object') appData = createEmptyData();
-            if (!appData.gradeComponentsByClass || typeof appData.gradeComponentsByClass !== 'object' || Array.isArray(appData.gradeComponentsByClass)) {
-                appData.gradeComponentsByClass = {};
+            if (!appData.gradeComponentsByClassMapel || typeof appData.gradeComponentsByClassMapel !== 'object' || Array.isArray(appData.gradeComponentsByClassMapel)) {
+                appData.gradeComponentsByClassMapel = {};
             }
             const targetKelas = kelas || getSelectedNilaiKelas();
-            if (targetKelas && Array.isArray(appData.gradeComponentsByClass[targetKelas])) {
-                const perKelas = normalizeGradeComponents(appData.gradeComponentsByClass[targetKelas]);
-                if (perKelas) return perKelas;
+            const targetMapel = mapel || getSelectedNilaiMapel();
+            if (targetKelas && targetMapel) {
+                const perKelas = appData.gradeComponentsByClassMapel[targetKelas];
+                if (perKelas && typeof perKelas === 'object' && !Array.isArray(perKelas)) {
+                    const perMapel = normalizeGradeComponents(perKelas[targetMapel]);
+                    if (perMapel) return perMapel;
+                }
             }
             const legacy = normalizeGradeComponents(appData.gradeComponents);
             if (legacy) return legacy;
@@ -1550,6 +1560,17 @@
                     if (!parsedCompByClass || typeof parsedCompByClass !== 'object' || Array.isArray(parsedCompByClass)) {
                         parsedCompByClass = {};
                     }
+                    let parsedCompByClassMapel = {};
+                    try {
+                        parsedCompByClassMapel = remoteDoc.gradeComponentsByClassMapelJson
+                            ? JSON.parse(remoteDoc.gradeComponentsByClassMapelJson)
+                            : (remoteDoc.gradeComponentsByClassMapel || {});
+                    } catch (e) {
+                        parsedCompByClassMapel = {};
+                    }
+                    if (!parsedCompByClassMapel || typeof parsedCompByClassMapel !== 'object' || Array.isArray(parsedCompByClassMapel)) {
+                        parsedCompByClassMapel = {};
+                    }
 
                     const mergedProfile = Object.assign({}, createEmptyProfile(), remoteDoc.profile || {});
                     const rawStudents = Array.isArray(remoteDoc.students) ? remoteDoc.students : [];
@@ -1571,6 +1592,7 @@
                             ? remoteDoc.gradeComponents
                             : DEFAULT_GRADE_COMPONENTS.map(function(c) { return { id: c.id, name: c.name, weight: c.weight }; }),
                         gradeComponentsByClass: parsedCompByClass,
+                        gradeComponentsByClassMapel: parsedCompByClassMapel,
                         grades: parsedGrades,
                         attendance: parsedAttendance
                     };
@@ -2344,9 +2366,9 @@
         // ==========================================
         // 6. PERHITUNGAN NILAI & DASHBOARD
         // ==========================================
-        function calculateFinalGrade(gradeObj, kelas) {
+        function calculateFinalGrade(gradeObj, kelas, mapel) {
             if (!gradeObj || typeof gradeObj !== 'object') return null;
-            const comps = getGradeComponents(kelas);
+            const comps = getGradeComponents(kelas, mapel);
             let total = 0;
             let count = 0;
             for (let i = 0; i < comps.length; i++) {
@@ -2379,7 +2401,7 @@
             for (let i = 0; i < mapels.length; i++) {
                 const m = mapels[i];
                 if (grades[m] && grades[m][studentId]) {
-                    const score = calculateFinalGrade(grades[m][studentId], kelas);
+                    const score = calculateFinalGrade(grades[m][studentId], kelas, m);
                     if (score !== null) vals.push(score);
                 }
             }
@@ -2420,7 +2442,7 @@
                 for (let j = 0; j < students.length; j++) {
                     const g = mapelGrades[students[j].id];
                     if (g) {
-                        const score = calculateFinalGrade(g, students[j].kelas);
+                        const score = calculateFinalGrade(g, students[j].kelas, mapels[i]);
                         if (score !== null) {
                             allScores.push(score);
                             if (score >= kkm) tuntasCount++;
@@ -2519,7 +2541,7 @@
                 for (let i = 0; i < students.length; i++) {
                     const g = mapelGrades[students[i].id];
                     if (g) {
-                        const score = calculateFinalGrade(g, students[i].kelas);
+                        const score = calculateFinalGrade(g, students[i].kelas, m);
                         if (score !== null) vals.push(score);
                     }
                 }
@@ -3286,17 +3308,18 @@
         // ==========================================
         function openPengaturanNilaiModal() {
             const kelas = getSelectedNilaiKelas();
-            if (!kelas) {
-                showToast('Pilih kelas terlebih dahulu sebelum mengatur jenis penilaian.', 'error');
+            const mapel = getSelectedNilaiMapel();
+            if (!kelas || !mapel) {
+                showToast('Pilih kelas dan mata pelajaran terlebih dahulu sebelum mengatur jenis penilaian.', 'error');
                 return;
             }
             const modal = document.getElementById('modal-pengaturan-nilai');
             if (!modal) return;
-            gradeCompDraft = getGradeComponents(kelas).map(function(c) {
+            gradeCompDraft = getGradeComponents(kelas, mapel).map(function(c) {
                 return { id: c.id, name: c.name };
             });
             const subtitle = document.getElementById('pengaturan-nilai-subtitle');
-            if (subtitle) subtitle.textContent = 'Atur jenis penilaian untuk Kelas ' + kelas + '. Perubahan hanya berlaku di kelas ini.';
+            if (subtitle) subtitle.textContent = 'Atur jenis penilaian untuk Kelas ' + kelas + ' • ' + mapel + '. Perubahan hanya berlaku di kelas dan mata pelajaran ini.';
             renderGradeComponentDraft();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3341,8 +3364,9 @@
 
         function saveGradeComponents() {
             const kelas = getSelectedNilaiKelas();
-            if (!kelas) {
-                showToast('Pilih kelas terlebih dahulu.', 'error');
+            const mapel = getSelectedNilaiMapel();
+            if (!kelas || !mapel) {
+                showToast('Pilih kelas dan mata pelajaran terlebih dahulu.', 'error');
                 return;
             }
             const cleaned = gradeCompDraft.map(function(c, i) {
@@ -3352,22 +3376,23 @@
                     weight: 0
                 };
             });
-            if (!appData.gradeComponentsByClass || typeof appData.gradeComponentsByClass !== 'object' || Array.isArray(appData.gradeComponentsByClass)) {
-                appData.gradeComponentsByClass = {};
+            if (!appData.gradeComponentsByClassMapel || typeof appData.gradeComponentsByClassMapel !== 'object' || Array.isArray(appData.gradeComponentsByClassMapel)) {
+                appData.gradeComponentsByClassMapel = {};
             }
-            appData.gradeComponentsByClass[kelas] = cleaned;
+            if (!appData.gradeComponentsByClassMapel[kelas] || typeof appData.gradeComponentsByClassMapel[kelas] !== 'object' || Array.isArray(appData.gradeComponentsByClassMapel[kelas])) {
+                appData.gradeComponentsByClassMapel[kelas] = {};
+            }
+            appData.gradeComponentsByClassMapel[kelas][mapel] = cleaned;
 
-            // Bersihkan nilai komponen yang sudah dihapus hanya untuk siswa kelas ini
+            // Bersihkan nilai komponen yang dihapus hanya untuk kelas dan mapel ini
             const classStudentIds = {};
             (appData.students || []).forEach(function(stu) {
                 if (stu && stu.kelas === kelas) classStudentIds[stu.id] = true;
             });
             const validIds = {};
             cleaned.forEach(function(c) { validIds[c.id] = true; });
-            const grades = appData.grades || {};
-            Object.keys(grades).forEach(function(mapelName) {
-                const map = grades[mapelName];
-                if (!map || typeof map !== 'object') return;
+            const map = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : null;
+            if (map && typeof map === 'object') {
                 Object.keys(map).forEach(function(sid) {
                     if (!classStudentIds[sid]) return;
                     const obj = map[sid];
@@ -3377,13 +3402,13 @@
                     });
                     if (Object.keys(obj).length === 0) delete map[sid];
                 });
-            });
+            }
 
             saveData();
             closePengaturanNilaiModal();
             renderNilaiTable();
             renderDashboard();
-            showToast('Pengaturan jenis penilaian Kelas ' + kelas + ' disimpan.');
+            showToast('Pengaturan jenis penilaian ' + mapel + ' Kelas ' + kelas + ' disimpan.');
         }
 
         function renderNilaiTable() {
@@ -3393,11 +3418,11 @@
             const kelas = kelasEl ? kelasEl.value : '';
             const mapel = mapelEl ? mapelEl.value : '';
             const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
-            const comps = getGradeComponents(kelas);
+            const comps = getGradeComponents(kelas, mapel);
 
             const bobotEl = document.getElementById('nilai-bobot-summary');
             if (bobotEl) {
-                bobotEl.innerHTML = 'Jenis Penilaian' + (kelas ? ' Kelas ' + escapeHTML(kelas) : '') + ': ' + comps.map(function(c) {
+                bobotEl.innerHTML = 'Jenis Penilaian' + (kelas ? ' Kelas ' + escapeHTML(kelas) : '') + (mapel ? ' • ' + escapeHTML(mapel) : '') + ': ' + comps.map(function(c) {
                     return '<strong class="text-slate-700">' + escapeHTML(c.name) + '</strong>';
                 }).join(' • ');
             }
@@ -3432,7 +3457,7 @@
 
             tbody.innerHTML = students.map(function(s) {
                 const g = mapelGrades[s.id] || {};
-                const finalScore = calculateFinalGrade(g, kelas);
+                const finalScore = calculateFinalGrade(g, kelas, mapel);
                 const hasScore = finalScore !== null;
                 const pred = getPredikat(finalScore);
                 const isTuntas = hasScore && finalScore >= kkm;
@@ -3465,6 +3490,7 @@
             const kkmEl = document.getElementById('nilai-kkm');
             const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
             const kelas = getSelectedNilaiKelas();
+            const mapel = getSelectedNilaiMapel();
             const inputs = document.querySelectorAll('.nilai-input[data-stu="' + stuId + '"]');
             const obj = {};
             for (let i = 0; i < inputs.length; i++) {
@@ -3475,7 +3501,7 @@
                 if (isNaN(num)) continue;
                 obj[compId] = Math.min(100, Math.max(0, num));
             }
-            const score = calculateFinalGrade(obj, kelas);
+            const score = calculateFinalGrade(obj, kelas, mapel);
             const hasScore = score !== null;
             const pred = getPredikat(score);
             const isTuntas = hasScore && score >= kkm;
@@ -3547,7 +3573,7 @@
                 showToast('Pilih kelas dan mata pelajaran terlebih dahulu.', 'error');
                 return;
             }
-            const comps = getGradeComponents(kelas);
+            const comps = getGradeComponents(kelas, mapel);
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             const mapelGrades = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : {};
 
@@ -3556,7 +3582,7 @@
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
-                const score = calculateFinalGrade(g, kelas);
+                const score = calculateFinalGrade(g, kelas, mapel);
                 const hasScore = score !== null;
                 const row = [s.nisn, s.nama];
                 for (let j = 0; j < comps.length; j++) {
@@ -3892,7 +3918,7 @@
             }
 
             const kop = getKopLines();
-            const comps = getGradeComponents(kelas);
+            const comps = getGradeComponents(kelas, mapel);
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             const mapelGrades = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : {};
 
@@ -3916,7 +3942,7 @@
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
-                const score = calculateFinalGrade(g, kelas);
+                const score = calculateFinalGrade(g, kelas, mapel);
                 const hasScore = score !== null;
                 if (hasScore) {
                     sumFinal += score;
@@ -3992,7 +4018,7 @@
             doc.text('Kelas : ' + kelas + '   |   KKM : ' + kkm, 14, y);
             y += 5;
 
-            const comps = getGradeComponents(kelas);
+            const comps = getGradeComponents(kelas, mapel);
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             const mapelGrades = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : {};
 
@@ -4003,7 +4029,7 @@
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
-                const score = calculateFinalGrade(g, kelas);
+                const score = calculateFinalGrade(g, kelas, mapel);
                 const hasScore = score !== null;
                 if (hasScore) {
                     sumFinal += score;
@@ -4402,6 +4428,7 @@
                     alumni: payload.alumni || [],
                     gradeComponents: payload.gradeComponents || [],
                     gradeComponentsByClassJson: JSON.stringify(payload.gradeComponentsByClass || {}),
+                    gradeComponentsByClassMapelJson: JSON.stringify(payload.gradeComponentsByClassMapel || {}),
                     gradesJson: JSON.stringify(payload.grades || {}),
                     attendanceJson: JSON.stringify(payload.attendance || {}),
                     updatedAt: new Date().toISOString()
