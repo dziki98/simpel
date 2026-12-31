@@ -189,10 +189,13 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="button" onclick="switchTab('profil')" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl text-xs font-semibold text-white transition-colors">
-                            <i data-lucide="settings-2" class="w-4 h-4"></i>
-                            <span>Atur Profil</span>
-                        </button>
+                        <div class="shrink-0 flex flex-wrap items-center gap-2">
+                            <select id="dash-filter-kelas" onchange="renderDashboard()" title="Pilih kelas" class="px-3 py-2 bg-white/95 text-slate-700 rounded-xl text-xs font-semibold border border-white/40 focus:outline-none focus:ring-2 focus:ring-white/60"></select>
+                            <button type="button" onclick="switchTab('profil')" class="inline-flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl text-xs font-semibold text-white transition-colors">
+                                <i data-lucide="settings-2" class="w-4 h-4"></i>
+                                <span>Atur Profil</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Kartu Statistik -->
@@ -220,7 +223,7 @@
                                     <i data-lucide="award" class="w-5 h-5"></i>
                                 </div>
                             </div>
-                            <p id="stat-tuntas-sub" class="text-xs text-slate-500 mt-3">0% data nilai tuntas (KKM 75)</p>
+                            <p id="stat-tuntas-sub" class="text-xs text-slate-500 mt-3">0% data nilai tuntas (KKM 70)</p>
                         </div>
 
                         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -246,7 +249,7 @@
                                     <i data-lucide="alert-circle" class="w-5 h-5"></i>
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-500 mt-3">Siswa dengan rata-rata &lt; KKM 75</p>
+                            <p class="text-xs text-slate-500 mt-3">Siswa dengan rata-rata &lt; KKM 70</p>
                         </div>
                     </div>
 
@@ -256,7 +259,7 @@
                             <div class="flex items-center justify-between mb-4">
                                 <div>
                                     <h4 class="text-sm font-bold text-slate-900">Rata-rata Nilai per Mata Pelajaran</h4>
-                                    <p class="text-xs text-slate-500">Dihitung otomatis dari bobot penilaian aktif</p>
+                                    <p class="text-xs text-slate-500">Dihitung otomatis dari nilai yang sudah diinput</p>
                                 </div>
                             </div>
                             <div class="relative h-64 w-full">
@@ -305,7 +308,7 @@
                                     <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-500"></i>
                                     <h4 class="text-sm font-bold text-slate-900">Siswa Butuh Bimbingan</h4>
                                 </div>
-                                <span class="text-[11px] font-medium text-rose-500">&lt; KKM 75</span>
+                                <span class="text-[11px] font-medium text-rose-500">&lt; KKM 70</span>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-xs">
@@ -616,9 +619,9 @@
                                 </div>
                                 <select id="filter-kelas-siswa" onchange="renderSiswaTable()" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></select>
                             </div>
-                            <button type="button" onclick="exportSiswaCSV()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold transition-colors">
+                            <button type="button" onclick="exportSiswaExcel()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold transition-colors">
                                 <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>Ekspor CSV</span>
+                                <span>Ekspor Excel (.xlsx)</span>
                             </button>
                         </div>
 
@@ -648,9 +651,9 @@
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                                 <input id="search-alumni" type="text" oninput="renderAlumniTable()" placeholder="Cari nama, NISN, atau tahun lulus..." class="w-full pl-9 pr-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
                             </div>
-                            <button type="button" onclick="exportAlumniCSV()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold transition-colors">
+                            <button type="button" onclick="exportAlumniExcel()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold transition-colors">
                                 <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>Ekspor CSV Alumni</span>
+                                <span>Ekspor Excel Alumni</span>
                             </button>
                         </div>
                         <div class="overflow-x-auto">
@@ -688,7 +691,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">KKM</label>
-                                <input id="nilai-kkm" type="number" min="0" max="100" value="75" oninput="renderNilaiTable()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                <input id="nilai-kkm" type="number" min="0" max="100" value="70" oninput="renderNilaiTable()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
                             </div>
                             <div class="flex gap-2">
                                 <button type="button" onclick="openPengaturanNilaiModal()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors">
@@ -704,9 +707,9 @@
 
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-slate-100">
                             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                                <span id="nilai-bobot-summary">Bobot Penilaian: -</span>
+                                <span id="nilai-bobot-summary">Jenis Penilaian: -</span>
                                 <button type="button" onclick="openPengaturanNilaiModal()" class="text-indigo-600 hover:text-indigo-800 font-semibold underline underline-offset-2">
-                                    Tambah / Kurangi Penilaian
+                                    Tambah / Hapus Jenis Penilaian
                                 </button>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -720,7 +723,7 @@
                                 </button>
                                 <button type="button" onclick="exportNilaiPDF()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold transition-colors">
                                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                    <span>PDF (Kop)</span>
+                                    <span>PDF (.pdf)</span>
                                 </button>
                             </div>
                         </div>
@@ -791,7 +794,7 @@
                                     </button>
                                     <button type="button" onclick="exportAbsenHarianPDF()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold transition-colors">
                                         <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                        <span>PDF (Kop)</span>
+                                        <span>PDF (.pdf)</span>
                                     </button>
                                 </div>
                             </div>
@@ -804,7 +807,6 @@
                                         <tr>
                                             <th class="px-5 py-3.5 font-semibold">Siswa / NISN</th>
                                             <th class="px-4 py-3.5 font-semibold text-center">Status Kehadiran</th>
-                                            <th class="px-5 py-3.5 font-semibold">Catatan</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-body-absen-harian" class="divide-y divide-slate-100"></tbody>
@@ -827,7 +829,7 @@
                                 </button>
                                 <button type="button" onclick="exportRekapAbsenPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold transition-colors">
                                     <i data-lucide="printer" class="w-4 h-4"></i>
-                                    <span>PDF (Kop)</span>
+                                    <span>PDF (.pdf)</span>
                                 </button>
                             </div>
                         </div>
@@ -970,8 +972,8 @@
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Pengaturan Penilaian</h3>
-                    <p class="text-xs text-slate-500">Tambah, ubah bobot, atau kurangi komponen nilai</p>
+                    <h3 class="text-base font-bold text-slate-900">Pengaturan Jenis Penilaian</h3>
+                    <p id="pengaturan-nilai-subtitle" class="text-xs text-slate-500">Tambah atau hapus jenis penilaian untuk kelas terpilih</p>
                 </div>
                 <button type="button" onclick="closePengaturanNilaiModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -984,23 +986,14 @@
                 <div class="flex flex-wrap items-center gap-2 pt-2">
                     <button type="button" onclick="addGradeComponentRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span>Tambah Penilaian</span>
+                        <span>Tambah Jenis Penilaian</span>
                     </button>
-                    <button type="button" onclick="distributeWeightsEvenly()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold transition-colors">
-                        <i data-lucide="equal" class="w-3.5 h-3.5"></i>
-                        <span>Bagi Rata (100%)</span>
-                    </button>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                    <span id="total-bobot-hint" class="text-xs text-slate-600">Total bobot harus 100%</span>
-                    <span id="total-bobot-badge" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">100%</span>
                 </div>
             </div>
 
             <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-2 bg-slate-50/50">
                 <button type="button" onclick="closePengaturanNilaiModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors">Batal</button>
-                <button type="button" id="btn-simpan-komponen" onclick="saveGradeComponents()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-semibold transition-colors">Simpan Pengaturan</button>
+                <button type="button" id="btn-simpan-komponen" onclick="saveGradeComponents()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition-colors">Simpan Pengaturan</button>
             </div>
         </div>
     </div>
@@ -1215,6 +1208,7 @@
                 gradeComponents: DEFAULT_GRADE_COMPONENTS.map(function(c) {
                     return { id: c.id, name: c.name, weight: c.weight };
                 }),
+                gradeComponentsByClass: {},
                 grades: {},
                 attendance: {}
             };
@@ -1381,13 +1375,44 @@
             return getProfile().kelasDiampu;
         }
 
-        function getGradeComponents() {
-            if (!appData || !Array.isArray(appData.gradeComponents) || appData.gradeComponents.length === 0) {
-                return DEFAULT_GRADE_COMPONENTS.map(function(c) {
-                    return { id: c.id, name: c.name, weight: c.weight };
-                });
+        function normalizeGradeComponents(list) {
+            if (!Array.isArray(list) || list.length === 0) return null;
+            const normalized = list.map(function(c, i) {
+                if (!c || typeof c !== 'object') return null;
+                const name = String(c.name || c.nama || '').trim() || ('Penilaian ' + (i + 1));
+                return {
+                    id: String(c.id || generateId('comp')),
+                    name: name,
+                    weight: Number(c.weight) || 0
+                };
+            }).filter(function(c) { return c && c.name; });
+            return normalized.length > 0 ? normalized : null;
+        }
+
+        function getDefaultGradeComponents() {
+            return DEFAULT_GRADE_COMPONENTS.map(function(c) {
+                return { id: c.id, name: c.name, weight: c.weight };
+            });
+        }
+
+        function getSelectedNilaiKelas() {
+            const sel = document.getElementById('nilai-filter-kelas');
+            return sel ? sel.value : '';
+        }
+
+        function getGradeComponents(kelas) {
+            if (!appData || typeof appData !== 'object') appData = createEmptyData();
+            if (!appData.gradeComponentsByClass || typeof appData.gradeComponentsByClass !== 'object' || Array.isArray(appData.gradeComponentsByClass)) {
+                appData.gradeComponentsByClass = {};
             }
-            return appData.gradeComponents;
+            const targetKelas = kelas || getSelectedNilaiKelas();
+            if (targetKelas && Array.isArray(appData.gradeComponentsByClass[targetKelas])) {
+                const perKelas = normalizeGradeComponents(appData.gradeComponentsByClass[targetKelas]);
+                if (perKelas) return perKelas;
+            }
+            const legacy = normalizeGradeComponents(appData.gradeComponents);
+            if (legacy) return legacy;
+            return getDefaultGradeComponents();
         }
 
         function showToast(message, type) {
@@ -1514,6 +1539,17 @@
                     } catch (e) {
                         parsedAttendance = {};
                     }
+                    let parsedCompByClass = {};
+                    try {
+                        parsedCompByClass = remoteDoc.gradeComponentsByClassJson
+                            ? JSON.parse(remoteDoc.gradeComponentsByClassJson)
+                            : (remoteDoc.gradeComponentsByClass || {});
+                    } catch (e) {
+                        parsedCompByClass = {};
+                    }
+                    if (!parsedCompByClass || typeof parsedCompByClass !== 'object' || Array.isArray(parsedCompByClass)) {
+                        parsedCompByClass = {};
+                    }
 
                     const mergedProfile = Object.assign({}, createEmptyProfile(), remoteDoc.profile || {});
                     const rawStudents = Array.isArray(remoteDoc.students) ? remoteDoc.students : [];
@@ -1534,6 +1570,7 @@
                         gradeComponents: (Array.isArray(remoteDoc.gradeComponents) && remoteDoc.gradeComponents.length > 0)
                             ? remoteDoc.gradeComponents
                             : DEFAULT_GRADE_COMPONENTS.map(function(c) { return { id: c.id, name: c.name, weight: c.weight }; }),
+                        gradeComponentsByClass: parsedCompByClass,
                         grades: parsedGrades,
                         attendance: parsedAttendance
                     };
@@ -1592,7 +1629,7 @@
                 dashboard: { title: 'Dashboard', sub: 'Ringkasan akademik, nilai, dan kehadiran siswa' },
                 profil: { title: 'Profil Madrasah', sub: 'Logo, identitas kop surat, mapel, kelas ajar, dan pergantian semester' },
                 siswa: { title: 'Data Siswa & Alumni', sub: 'Kelola daftar siswa aktif, import Excel (.xlsx), kenaikan kelas, dan alumni' },
-                nilai: { title: 'Input Nilai', sub: 'Penilaian dinamis sesuai bobot, rekap Excel (.xlsx) & PDF ber-kop surat' },
+                nilai: { title: 'Input Nilai', sub: 'Penilaian per kelas, rekap Excel (.xlsx) & PDF ber-kop surat' },
                 absensi: { title: 'Absensi Siswa', sub: 'Input kehadiran harian dan rekapitulasi absensi keseluruhan' }
             };
 
@@ -1751,16 +1788,12 @@
             if (dashGuru) dashGuru.textContent = prof.guruPengampu || '-';
             const dashBadges = document.getElementById('dash-badges-row');
             if (dashBadges) {
-                if (mapelList.length === 0 && kelasList.length === 0) {
-                    dashBadges.innerHTML = '<span class="px-2.5 py-0.5 rounded-md bg-white/15 text-[11px] font-medium text-indigo-100">Klik "Atur Profil" untuk mengisi data madrasah, mapel &amp; kelas</span>';
+                if (mapelList.length === 0) {
+                    dashBadges.innerHTML = '<span class="px-2.5 py-0.5 rounded-md bg-white/15 text-[11px] font-medium text-indigo-100">Klik "Atur Profil" untuk mengisi data madrasah &amp; mapel</span>';
                 } else {
-                    const mHtml = mapelList.map(function(m) {
+                    dashBadges.innerHTML = mapelList.map(function(m) {
                         return '<span class="px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-medium">' + escapeHTML(m) + '</span>';
                     }).join('');
-                    const kHtml = kelasList.map(function(k) {
-                        return '<span class="px-2 py-0.5 rounded-md bg-emerald-400/25 border border-emerald-300/30 text-emerald-100 text-[11px] font-semibold">Kelas ' + escapeHTML(k) + '</span>';
-                    }).join('');
-                    dashBadges.innerHTML = mHtml + kHtml;
                 }
             }
             const statKelasSub = document.getElementById('stat-kelas-sub');
@@ -1773,6 +1806,7 @@
             populateSelectOptions('filter-kelas-siswa', kelasList, 'Semua Kelas');
             populateSelectOptions('siswa-kelas', kelasForInput);
             populateSelectOptions('rekap-absen-kelas', kelasList, 'Semua Kelas');
+            populateSelectOptions('dash-filter-kelas', kelasList, 'Semua Kelas');
 
             syncNilaiFilterOptions();
             syncAbsenFilterOptions();
@@ -2310,29 +2344,22 @@
         // ==========================================
         // 6. PERHITUNGAN NILAI & DASHBOARD
         // ==========================================
-        function calculateFinalGrade(gradeObj) {
+        function calculateFinalGrade(gradeObj, kelas) {
             if (!gradeObj || typeof gradeObj !== 'object') return null;
-            const comps = getGradeComponents();
+            const comps = getGradeComponents(kelas);
             let total = 0;
-            let totalWeight = 0;
-            let hasValue = false;
+            let count = 0;
             for (let i = 0; i < comps.length; i++) {
                 const c = comps[i];
                 const rawVal = gradeObj[c.id];
-                const hasRaw = rawVal !== '' && rawVal !== null && rawVal !== undefined && !isNaN(Number(rawVal));
-                const raw = hasRaw ? Number(rawVal) : 0;
-                if (hasRaw) hasValue = true;
-                const w = Number(c.weight) || 0;
-                total += raw * (w / 100);
-                totalWeight += w;
+                if (rawVal === '' || rawVal === null || rawVal === undefined) continue;
+                const raw = Number(rawVal);
+                if (isNaN(raw)) continue;
+                total += raw;
+                count++;
             }
-            if (!hasValue) return null;
-            if (totalWeight > 0 && totalWeight !== 100) {
-                total = total * (100 / totalWeight);
-            } else if (totalWeight === 0) {
-                return 0;
-            }
-            return Number(total.toFixed(1));
+            if (count === 0) return null;
+            return Number((total / count).toFixed(1));
         }
 
         function getPredikat(score) {
@@ -2346,11 +2373,13 @@
         function getStudentAverageAcrossMapels(studentId) {
             const mapels = getMapelList();
             const grades = appData.grades || {};
+            const student = (appData.students || []).find(function(s) { return s.id === studentId; });
+            const kelas = student ? student.kelas : '';
             const vals = [];
             for (let i = 0; i < mapels.length; i++) {
                 const m = mapels[i];
                 if (grades[m] && grades[m][studentId]) {
-                    const score = calculateFinalGrade(grades[m][studentId]);
+                    const score = calculateFinalGrade(grades[m][studentId], kelas);
                     if (score !== null) vals.push(score);
                 }
             }
@@ -2361,13 +2390,27 @@
 
         function renderDashboard() {
             if (!appData) return;
-            const students = appData.students || [];
+            const dashFilterEl = document.getElementById('dash-filter-kelas');
+            const dashKelas = dashFilterEl ? dashFilterEl.value : '';
+            const allStudents = appData.students || [];
+            const students = dashKelas
+                ? allStudents.filter(function(s) { return s.kelas === dashKelas; })
+                : allStudents;
             const mapels = getMapelList();
-            const kkm = 75;
+            const kkm = 70;
 
             // Total Siswa
             const statTotal = document.getElementById('stat-total-siswa');
             if (statTotal) statTotal.textContent = String(students.length);
+            const statKelasSub = document.getElementById('stat-kelas-sub');
+            if (statKelasSub) {
+                if (dashKelas) {
+                    statKelasSub.innerHTML = '<span class="text-indigo-600 font-medium">Kelas ' + escapeHTML(dashKelas) + '</span> • ' + students.length + ' siswa';
+                } else {
+                    const mapelKelas = getKelasDiampu();
+                    statKelasSub.innerHTML = '<span class="text-indigo-600 font-medium">Aktif</span> di ' + mapelKelas.length + ' kelas diampu';
+                }
+            }
 
             // Rata-rata Nilai & Tuntas
             const allScores = [];
@@ -2377,7 +2420,7 @@
                 for (let j = 0; j < students.length; j++) {
                     const g = mapelGrades[students[j].id];
                     if (g) {
-                        const score = calculateFinalGrade(g);
+                        const score = calculateFinalGrade(g, students[j].kelas);
                         if (score !== null) {
                             allScores.push(score);
                             if (score >= kkm) tuntasCount++;
@@ -2397,11 +2440,14 @@
 
             // Kehadiran
             const attCounts = { H: 0, S: 0, I: 0, A: 0 };
+            const studentIdMap = {};
+            for (let i = 0; i < students.length; i++) studentIdMap[students[i].id] = true;
             const attDates = Object.keys(appData.attendance || {});
             for (let i = 0; i < attDates.length; i++) {
                 const dayObj = appData.attendance[attDates[i]] || {};
                 const stuIds = Object.keys(dayObj);
                 for (let j = 0; j < stuIds.length; j++) {
+                    if (dashKelas && !studentIdMap[stuIds[j]]) continue;
                     const st = dayObj[stuIds[j]] ? dayObj[stuIds[j]].status : '';
                     if (attCounts[st] !== undefined) attCounts[st]++;
                 }
@@ -2458,13 +2504,13 @@
                 }
             }
 
-            renderCharts(attCounts);
+            renderCharts(attCounts, students);
         }
 
-        function renderCharts(attCounts) {
+        function renderCharts(attCounts, studentsOverride) {
             if (typeof Chart === 'undefined') return;
             const mapels = getMapelList();
-            const students = appData.students || [];
+            const students = studentsOverride || appData.students || [];
             const hasMapels = mapels.length > 0;
             const labels = hasMapels ? mapels : ['Belum ada mapel'];
             const mapelAverages = hasMapels ? mapels.map(function(m) {
@@ -2473,7 +2519,7 @@
                 for (let i = 0; i < students.length; i++) {
                     const g = mapelGrades[students[i].id];
                     if (g) {
-                        const score = calculateFinalGrade(g);
+                        const score = calculateFinalGrade(g, students[i].kelas);
                         if (score !== null) vals.push(score);
                     }
                 }
@@ -2987,24 +3033,40 @@
             showToast(added + ' siswa berhasil diimport dari Excel!');
         }
 
-        function exportSiswaCSV() {
-            const rows = [['NISN', 'Nama Lengkap', 'Jenis Kelamin', 'Kelas']];
+        function exportSiswaExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Pustaka Excel belum termuat.', 'error');
+                return;
+            }
+            const aoa = [['NISN', 'Nama Lengkap', 'Jenis Kelamin', 'Kelas']];
             const list = appData.students || [];
             for (let i = 0; i < list.length; i++) {
-                rows.push([list[i].nisn, list[i].nama, list[i].jk, list[i].kelas]);
+                aoa.push([list[i].nisn, list[i].nama, list[i].jk, list[i].kelas]);
             }
-            downloadCSV('Data_Siswa_Aktif.csv', rows);
-            showToast('Data siswa diekspor ke CSV.');
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 14 }, { wch: 12 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Siswa Aktif');
+            XLSX.writeFile(wb, 'Data_Siswa_Aktif.xlsx');
+            showToast('Data siswa berhasil diekspor ke Excel (.xlsx).');
         }
 
-        function exportAlumniCSV() {
-            const rows = [['NISN', 'Nama Lengkap', 'Jenis Kelamin', 'Kelas Terakhir', 'Tahun Lulus']];
+        function exportAlumniExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Pustaka Excel belum termuat.', 'error');
+                return;
+            }
+            const aoa = [['NISN', 'Nama Lengkap', 'Jenis Kelamin', 'Kelas Terakhir', 'Tahun Lulus']];
             const list = appData.alumni || [];
             for (let i = 0; i < list.length; i++) {
-                rows.push([list[i].nisn, list[i].nama, list[i].jk, list[i].kelasTerakhir || '-', list[i].tahunLulus || '-']);
+                aoa.push([list[i].nisn, list[i].nama, list[i].jk, list[i].kelasTerakhir || '-', list[i].tahunLulus || '-']);
             }
-            downloadCSV('Data_Alumni.csv', rows);
-            showToast('Data alumni diekspor ke CSV.');
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 12 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Alumni');
+            XLSX.writeFile(wb, 'Data_Alumni.xlsx');
+            showToast('Data alumni berhasil diekspor ke Excel (.xlsx).');
         }
 
         // ==========================================
@@ -3223,11 +3285,18 @@
         // 9. INPUT NILAI & PENGATURAN KOMPONEN
         // ==========================================
         function openPengaturanNilaiModal() {
+            const kelas = getSelectedNilaiKelas();
+            if (!kelas) {
+                showToast('Pilih kelas terlebih dahulu sebelum mengatur jenis penilaian.', 'error');
+                return;
+            }
             const modal = document.getElementById('modal-pengaturan-nilai');
             if (!modal) return;
-            gradeCompDraft = getGradeComponents().map(function(c) {
-                return { id: c.id, name: c.name, weight: Number(c.weight) || 0 };
+            gradeCompDraft = getGradeComponents(kelas).map(function(c) {
+                return { id: c.id, name: c.name };
             });
+            const subtitle = document.getElementById('pengaturan-nilai-subtitle');
+            if (subtitle) subtitle.textContent = 'Atur jenis penilaian untuk Kelas ' + kelas + '. Perubahan hanya berlaku di kelas ini.';
             renderGradeComponentDraft();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3247,49 +3316,19 @@
             listEl.innerHTML = gradeCompDraft.map(function(c, idx) {
                 const disRemove = gradeCompDraft.length <= 1 ? 'disabled' : '';
                 return '<div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
-                    '<input type="text" value="' + escapeHTML(c.name) + '" oninput="gradeCompDraft[' + idx + '].name=this.value" placeholder="Nama Penilaian" class="flex-1 min-w-0 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30">' +
-                    '<div class="flex items-center gap-1">' +
-                    '<input type="number" min="0" max="100" value="' + c.weight + '" oninput="updateDraftWeight(' + idx + ', this.value)" class="w-16 px-2.5 py-2 text-xs font-bold text-center bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30">' +
-                    '<span class="text-xs font-semibold text-slate-500">%</span>' +
-                    '</div>' +
-                    '<button type="button" ' + disRemove + ' onclick="removeGradeComponentRow(' + idx + ')" class="p-2 text-rose-500 hover:bg-rose-50 disabled:opacity-30 rounded-lg transition-colors" title="Hapus">' +
-                    '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+                    '<input type="text" value="' + escapeHTML(c.name) + '" oninput="gradeCompDraft[' + idx + '].name=this.value" placeholder="Nama Jenis Penilaian" class="flex-1 min-w-0 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30">' +
+                    '<button type="button" ' + disRemove + ' onclick="removeGradeComponentRow(' + idx + ')" class="inline-flex items-center gap-1 px-2.5 py-2 text-rose-600 hover:bg-rose-50 disabled:opacity-30 rounded-lg text-[11px] font-semibold transition-colors" title="Hapus jenis penilaian">' +
+                    '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span>' +
                     '</button>' +
                     '</div>';
             }).join('');
-            updateDraftTotalWeight();
             refreshIcons();
-        }
-
-        function updateDraftWeight(idx, value) {
-            if (!gradeCompDraft[idx]) return;
-            gradeCompDraft[idx].weight = Number(value) || 0;
-            updateDraftTotalWeight();
-        }
-
-        function updateDraftTotalWeight() {
-            const total = gradeCompDraft.reduce(function(sum, c) { return sum + (Number(c.weight) || 0); }, 0);
-            const badge = document.getElementById('total-bobot-badge');
-            const hint = document.getElementById('total-bobot-hint');
-            const saveBtn = document.getElementById('btn-simpan-komponen');
-
-            if (badge) badge.textContent = total + '%';
-            if (total === 100) {
-                if (badge) badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold';
-                if (hint) hint.textContent = 'Total bobot sudah tepat 100%.';
-                if (saveBtn) saveBtn.disabled = false;
-            } else {
-                if (badge) badge.className = 'px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold';
-                if (hint) hint.textContent = 'Total bobot harus 100% (saat ini ' + total + '%).';
-                if (saveBtn) saveBtn.disabled = true;
-            }
         }
 
         function addGradeComponentRow() {
             gradeCompDraft.push({
                 id: generateId('comp'),
-                name: 'Penilaian ' + (gradeCompDraft.length + 1),
-                weight: 0
+                name: 'Penilaian ' + (gradeCompDraft.length + 1)
             });
             renderGradeComponentDraft();
         }
@@ -3300,32 +3339,51 @@
             renderGradeComponentDraft();
         }
 
-        function distributeWeightsEvenly() {
-            const count = gradeCompDraft.length;
-            if (count === 0) return;
-            const base = Math.floor(100 / count);
-            let rem = 100 - (base * count);
-            for (let i = 0; i < count; i++) {
-                gradeCompDraft[i].weight = base + (rem > 0 ? 1 : 0);
-                if (rem > 0) rem--;
-            }
-            renderGradeComponentDraft();
-        }
-
         function saveGradeComponents() {
+            const kelas = getSelectedNilaiKelas();
+            if (!kelas) {
+                showToast('Pilih kelas terlebih dahulu.', 'error');
+                return;
+            }
             const cleaned = gradeCompDraft.map(function(c, i) {
                 return {
                     id: c.id || generateId('comp'),
-                    name: String(c.name || ('Komponen ' + (i + 1))).trim(),
-                    weight: Number(c.weight) || 0
+                    name: String(c.name || ('Penilaian ' + (i + 1))).trim() || ('Penilaian ' + (i + 1)),
+                    weight: 0
                 };
             });
-            appData.gradeComponents = cleaned;
+            if (!appData.gradeComponentsByClass || typeof appData.gradeComponentsByClass !== 'object' || Array.isArray(appData.gradeComponentsByClass)) {
+                appData.gradeComponentsByClass = {};
+            }
+            appData.gradeComponentsByClass[kelas] = cleaned;
+
+            // Bersihkan nilai komponen yang sudah dihapus hanya untuk siswa kelas ini
+            const classStudentIds = {};
+            (appData.students || []).forEach(function(stu) {
+                if (stu && stu.kelas === kelas) classStudentIds[stu.id] = true;
+            });
+            const validIds = {};
+            cleaned.forEach(function(c) { validIds[c.id] = true; });
+            const grades = appData.grades || {};
+            Object.keys(grades).forEach(function(mapelName) {
+                const map = grades[mapelName];
+                if (!map || typeof map !== 'object') return;
+                Object.keys(map).forEach(function(sid) {
+                    if (!classStudentIds[sid]) return;
+                    const obj = map[sid];
+                    if (!obj || typeof obj !== 'object') return;
+                    Object.keys(obj).forEach(function(cid) {
+                        if (!validIds[cid]) delete obj[cid];
+                    });
+                    if (Object.keys(obj).length === 0) delete map[sid];
+                });
+            });
+
             saveData();
             closePengaturanNilaiModal();
             renderNilaiTable();
             renderDashboard();
-            showToast('Pengaturan komponen penilaian disimpan.');
+            showToast('Pengaturan jenis penilaian Kelas ' + kelas + ' disimpan.');
         }
 
         function renderNilaiTable() {
@@ -3334,13 +3392,13 @@
             const kkmEl = document.getElementById('nilai-kkm');
             const kelas = kelasEl ? kelasEl.value : '';
             const mapel = mapelEl ? mapelEl.value : '';
-            const kkm = kkmEl ? (Number(kkmEl.value) || 75) : 75;
-            const comps = getGradeComponents();
+            const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
+            const comps = getGradeComponents(kelas);
 
             const bobotEl = document.getElementById('nilai-bobot-summary');
             if (bobotEl) {
-                bobotEl.innerHTML = 'Bobot Penilaian: ' + comps.map(function(c) {
-                    return '<strong class="text-slate-700">' + escapeHTML(c.name) + ' ' + c.weight + '%</strong>';
+                bobotEl.innerHTML = 'Jenis Penilaian' + (kelas ? ' Kelas ' + escapeHTML(kelas) : '') + ': ' + comps.map(function(c) {
+                    return '<strong class="text-slate-700">' + escapeHTML(c.name) + '</strong>';
                 }).join(' • ');
             }
 
@@ -3349,7 +3407,7 @@
                 headRow.innerHTML =
                     '<th class="px-5 py-3.5 font-semibold">Siswa / NISN</th>' +
                     comps.map(function(c) {
-                        return '<th class="px-3 py-3.5 font-semibold text-center">' + escapeHTML(c.name) + ' (' + c.weight + '%)</th>';
+                        return '<th class="px-3 py-3.5 font-semibold text-center">' + escapeHTML(c.name) + '</th>';
                     }).join('') +
                     '<th class="px-4 py-3.5 font-semibold text-center">Nilai Akhir</th>' +
                     '<th class="px-4 py-3.5 font-semibold text-center">Predikat</th>' +
@@ -3374,7 +3432,7 @@
 
             tbody.innerHTML = students.map(function(s) {
                 const g = mapelGrades[s.id] || {};
-                const finalScore = calculateFinalGrade(g);
+                const finalScore = calculateFinalGrade(g, kelas);
                 const hasScore = finalScore !== null;
                 const pred = getPredikat(finalScore);
                 const isTuntas = hasScore && finalScore >= kkm;
@@ -3405,7 +3463,8 @@
 
         function recalcNilaiRow(stuId) {
             const kkmEl = document.getElementById('nilai-kkm');
-            const kkm = kkmEl ? (Number(kkmEl.value) || 75) : 75;
+            const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
+            const kelas = getSelectedNilaiKelas();
             const inputs = document.querySelectorAll('.nilai-input[data-stu="' + stuId + '"]');
             const obj = {};
             for (let i = 0; i < inputs.length; i++) {
@@ -3416,7 +3475,7 @@
                 if (isNaN(num)) continue;
                 obj[compId] = Math.min(100, Math.max(0, num));
             }
-            const score = calculateFinalGrade(obj);
+            const score = calculateFinalGrade(obj, kelas);
             const hasScore = score !== null;
             const pred = getPredikat(score);
             const isTuntas = hasScore && score >= kkm;
@@ -3483,21 +3542,21 @@
             const kkmEl = document.getElementById('nilai-kkm');
             const kelas = kelasEl ? kelasEl.value : '';
             const mapel = mapelEl ? mapelEl.value : '';
-            const kkm = kkmEl ? (Number(kkmEl.value) || 75) : 75;
+            const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
             if (!kelas || !mapel) {
                 showToast('Pilih kelas dan mata pelajaran terlebih dahulu.', 'error');
                 return;
             }
-            const comps = getGradeComponents();
+            const comps = getGradeComponents(kelas);
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             const mapelGrades = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : {};
 
-            const header = ['NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name + ' (' + c.weight + '%)'; })).concat(['Nilai Akhir', 'Predikat', 'Status']);
+            const header = ['NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name; })).concat(['Nilai Akhir', 'Predikat', 'Status']);
             const rows = [header];
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
-                const score = calculateFinalGrade(g);
+                const score = calculateFinalGrade(g, kelas);
                 const hasScore = score !== null;
                 const row = [s.nisn, s.nama];
                 for (let j = 0; j < comps.length; j++) {
@@ -3548,14 +3607,14 @@
             if (!tbody) return;
 
             if (!kelas) {
-                tbody.innerHTML = '<tr><td colspan="3" class="px-5 py-10 text-center text-slate-400">Pilih <strong>Kelas yang Diajar</strong> terlebih dahulu di menu <strong>Profil Madrasah</strong> atau tambahkan siswa.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="2" class="px-5 py-10 text-center text-slate-400">Pilih <strong>Kelas yang Diajar</strong> terlebih dahulu di menu <strong>Profil Madrasah</strong> atau tambahkan siswa.</td></tr>';
                 updateAbsenCounters();
                 return;
             }
 
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             if (students.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" class="px-5 py-10 text-center text-slate-400">Belum ada siswa di Kelas ' + escapeHTML(kelas) + '.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="2" class="px-5 py-10 text-center text-slate-400">Belum ada siswa di Kelas ' + escapeHTML(kelas) + '.</td></tr>';
                 updateAbsenCounters();
                 return;
             }
@@ -3563,7 +3622,7 @@
             const dayRec = (appData.attendance && appData.attendance[tanggal]) ? appData.attendance[tanggal] : {};
 
             tbody.innerHTML = students.map(function(s) {
-                const rec = dayRec[s.id] || { status: '', note: '' };
+                const rec = dayRec[s.id] || { status: '' };
                 const statusList = [
                     { code: 'H', label: 'H', active: 'bg-emerald-600 text-white border-emerald-600' },
                     { code: 'S', label: 'S', active: 'bg-amber-500 text-white border-amber-500' },
@@ -3581,9 +3640,7 @@
                     '<p class="text-[11px] font-mono text-slate-400">NISN: ' + escapeHTML(s.nisn) + '</p>' +
                     '</td>' +
                     '<td class="px-4 py-3 text-center"><div class="inline-flex items-center gap-1.5">' + btns + '</div></td>' +
-                    '<td class="px-5 py-3">' +
-                    '<input type="text" data-absen-note="' + escapeHTML(s.id) + '" value="' + escapeHTML(rec.note || '') + '" placeholder="Keterangan (opsional)" class="w-full min-w-[160px] px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30">' +
-                    '</td></tr>';
+                    '</tr>';
             }).join('');
 
             updateAbsenCounters();
@@ -3650,15 +3707,13 @@
             for (let i = 0; i < rows.length; i++) {
                 const sid = rows[i].getAttribute('data-absen-row');
                 const status = rows[i].getAttribute('data-selected-status') || '';
-                const noteInp = rows[i].querySelector('input[data-absen-note]');
-                const note = noteInp ? noteInp.value.trim() : '';
                 if (!status) {
                     if (appData.attendance[tanggal] && appData.attendance[tanggal][sid]) {
                         delete appData.attendance[tanggal][sid];
                     }
                     continue;
                 }
-                appData.attendance[tanggal][sid] = { status: status, note: note };
+                appData.attendance[tanggal][sid] = { status: status };
             }
 
             saveData();
@@ -3830,14 +3885,14 @@
             const kkmEl = document.getElementById('nilai-kkm');
             const kelas = kelasEl ? kelasEl.value : '';
             const mapel = mapelEl ? mapelEl.value : '';
-            const kkm = kkmEl ? (Number(kkmEl.value) || 75) : 75;
+            const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
             if (!kelas || !mapel) {
                 showToast('Pilih kelas dan mata pelajaran terlebih dahulu.', 'error');
                 return;
             }
 
             const kop = getKopLines();
-            const comps = getGradeComponents();
+            const comps = getGradeComponents(kelas);
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             const mapelGrades = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : {};
 
@@ -3853,7 +3908,7 @@
                 ['']
             ];
 
-            const header = ['No', 'NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name + ' (' + c.weight + '%)'; })).concat(['Nilai Akhir', 'Predikat', 'Status']);
+            const header = ['No', 'NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name; })).concat(['Nilai Akhir', 'Predikat', 'Status']);
             aoa.push(header);
 
             let sumFinal = 0;
@@ -3861,7 +3916,7 @@
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
-                const score = calculateFinalGrade(g);
+                const score = calculateFinalGrade(g, kelas);
                 const hasScore = score !== null;
                 if (hasScore) {
                     sumFinal += score;
@@ -3918,7 +3973,7 @@
             const kkmEl = document.getElementById('nilai-kkm');
             const kelas = kelasEl ? kelasEl.value : '';
             const mapel = mapelEl ? mapelEl.value : '';
-            const kkm = kkmEl ? (Number(kkmEl.value) || 75) : 75;
+            const kkm = kkmEl ? (Number(kkmEl.value) || 70) : 70;
             if (!kelas || !mapel) {
                 showToast('Pilih kelas dan mata pelajaran terlebih dahulu.', 'error');
                 return;
@@ -3937,18 +3992,18 @@
             doc.text('Kelas : ' + kelas + '   |   KKM : ' + kkm, 14, y);
             y += 5;
 
-            const comps = getGradeComponents();
+            const comps = getGradeComponents(kelas);
             const students = (appData.students || []).filter(function(s) { return s.kelas === kelas; });
             const mapelGrades = (appData.grades && appData.grades[mapel]) ? appData.grades[mapel] : {};
 
-            const head = [['No', 'NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name + '\n(' + c.weight + '%)'; })).concat(['Akhir', 'Pred', 'Status'])];
+            const head = [['No', 'NISN', 'Nama Lengkap'].concat(comps.map(function(c) { return c.name; })).concat(['Akhir', 'Pred', 'Status'])];
             const body = [];
             let sumFinal = 0;
             let countFinal = 0;
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
                 const g = mapelGrades[s.id] || {};
-                const score = calculateFinalGrade(g);
+                const score = calculateFinalGrade(g, kelas);
                 const hasScore = score !== null;
                 if (hasScore) {
                     sumFinal += score;
@@ -4016,13 +4071,13 @@
                 ['DAFTAR HADIR HARIAN SISWA'],
                 ['Mata Pelajaran: ' + (mapel || '-') + '  |  Kelas: ' + kelas + '  |  Tanggal: ' + formatTanggalID(tanggal) + '  |  ' + kop.tahun],
                 [''],
-                ['No', 'NISN', 'Nama Lengkap', 'L/P', 'Status', 'Catatan']
+                ['No', 'NISN', 'Nama Lengkap', 'L/P', 'Status']
             ];
 
             for (let i = 0; i < students.length; i++) {
                 const s = students[i];
-                const rec = dayRec[s.id] || { status: '', note: '' };
-                aoa.push([i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || '', rec.note || '']);
+                const rec = dayRec[s.id] || { status: '' };
+                aoa.push([i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || '']);
             }
 
             aoa.push(['']);
@@ -4036,9 +4091,9 @@
             ws['!merges'] = [];
             for (let r = 0; r <= 6; r++) {
                 if (r === 4) continue;
-                ws['!merges'].push({ s: { r: r, c: 0 }, e: { r: r, c: 5 } });
+                ws['!merges'].push({ s: { r: r, c: 0 }, e: { r: r, c: 4 } });
             }
-            ws['!cols'] = [{ wch: 5 }, { wch: 16 }, { wch: 28 }, { wch: 6 }, { wch: 12 }, { wch: 26 }];
+            ws['!cols'] = [{ wch: 5 }, { wch: 16 }, { wch: 28 }, { wch: 6 }, { wch: 12 }];
 
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Absen Harian');
@@ -4080,18 +4135,18 @@
             const statusText = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alpha' };
 
             const body = students.map(function(s, i) {
-                const rec = dayRec[s.id] || { status: '', note: '' };
-                return [i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || '', rec.note || ''];
+                const rec = dayRec[s.id] || { status: '' };
+                return [i + 1, s.nisn, s.nama, s.jk, statusText[rec.status] || ''];
             });
 
             doc.autoTable({
                 startY: y,
-                head: [['No', 'NISN', 'Nama Lengkap', 'L/P', 'Status', 'Catatan']],
+                head: [['No', 'NISN', 'Nama Lengkap', 'L/P', 'Status']],
                 body: body,
                 theme: 'grid',
                 styles: { fontSize: 8.5, cellPadding: 2.5 },
                 headStyles: { fillColor: [79, 70, 229], halign: 'center' },
-                columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 3: { halign: 'center', cellWidth: 12 }, 4: { halign: 'center', cellWidth: 20 } }
+                columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 3: { halign: 'center', cellWidth: 12 }, 4: { halign: 'center', cellWidth: 24 } }
             });
 
             drawPDFSignatures(doc, doc.lastAutoTable.finalY);
@@ -4346,6 +4401,7 @@
                     students: payload.students || [],
                     alumni: payload.alumni || [],
                     gradeComponents: payload.gradeComponents || [],
+                    gradeComponentsByClassJson: JSON.stringify(payload.gradeComponentsByClass || {}),
                     gradesJson: JSON.stringify(payload.grades || {}),
                     attendanceJson: JSON.stringify(payload.attendance || {}),
                     updatedAt: new Date().toISOString()
