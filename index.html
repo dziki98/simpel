@@ -2227,6 +2227,7 @@
         }
 
         function applyRemoteData(remoteDoc) {
+            let migratedGradeDefaults = false;
             try {
                 if (remoteDoc && typeof remoteDoc === 'object') {
                     let parsedGrades = {};
@@ -2296,6 +2297,7 @@
                 if (!appData.gradeComponentsDefaultsVersion || appData.gradeComponentsDefaultsVersion < 2) {
                     migrateDefaultUH1Components();
                     appData.gradeComponentsDefaultsVersion = 2;
+                    migratedGradeDefaults = !!(remoteDoc && typeof remoteDoc === 'object');
                 }
 
                 getProfile();
@@ -2314,6 +2316,7 @@
                 renderAbsensiHarian();
                 renderRekapAbsensi();
                 hasLoadedInitialData = true;
+                if (migratedGradeDefaults) saveData();
             } catch (err) {
                 console.error('Gagal memproses data Firebase:', err);
                 showToast('Terjadi kesalahan saat memuat data.', 'error');
