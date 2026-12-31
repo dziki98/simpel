@@ -447,17 +447,23 @@
                                     </div>
                                     <div>
                                         <h3 class="text-sm font-bold text-slate-900">Mata Pelajaran yang Diajarkan</h3>
-                                        <p class="text-xs text-slate-500">Otomatis mengisi pilihan mapel di menu Input Nilai &amp; Grafik</p>
+                                        <p class="text-xs text-slate-500">Pilih kelas untuk setiap mapel agar mapel hanya muncul di kelas yang dipilih</p>
                                     </div>
                                 </div>
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <input id="profil-mapel-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addMapelFromInput();}" placeholder="Ketik nama mata pelajaran (mis. Fikih)" class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
-                                    <button type="button" onclick="addMapelFromInput()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors">
-                                        <i data-lucide="plus" class="w-4 h-4"></i>
-                                        <span>Tambah Mapel</span>
-                                    </button>
+                                <div class="space-y-3">
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <input id="profil-mapel-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addMapelFromInput();}" placeholder="Ketik nama mata pelajaran (mis. Akidah Akhlak)" class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                        <button type="button" onclick="addMapelFromInput()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                            <span>Tambah Mapel</span>
+                                        </button>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                                        <p class="text-[11px] font-semibold text-slate-600 mb-2">Kelas yang diajarkan untuk mapel baru <span class="font-normal text-slate-400">(bisa pilih lebih dari satu)</span>:</p>
+                                        <div id="profil-mapel-kelas-picker" class="flex flex-wrap gap-1.5"></div>
+                                    </div>
                                 </div>
-                                <div id="profil-mapel-chips" class="flex flex-wrap gap-2 min-h-[2rem] p-3 rounded-xl bg-slate-50 border border-slate-200/70"></div>
+                                <div id="profil-mapel-chips" class="space-y-2.5 min-h-[2rem]"></div>
                                 <div>
                                     <p class="text-[11px] font-medium text-slate-500 mb-2">Tambah Cepat Mapel Madrasah:</p>
                                     <div id="profil-quick-mapel" class="flex flex-wrap gap-1.5"></div>
@@ -472,7 +478,7 @@
                                     </div>
                                     <div>
                                         <h3 class="text-sm font-bold text-slate-900">Pilihan Kelas yang Diajar</h3>
-                                        <p class="text-xs text-slate-500">Centang kelas yang Anda ampu agar tampil di Nilai &amp; Absensi</p>
+                                        <p class="text-xs text-slate-500">Kelas keseluruhan yang Anda ampu (untuk Absensi, Data Siswa &amp; pilihan kelas mapel)</p>
                                     </div>
                                 </div>
                                 <div id="profil-kelas-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
@@ -695,7 +701,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
-                                <select id="nilai-filter-kelas" onchange="renderNilaiTable()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></select>
+                                <select id="nilai-filter-kelas" onchange="onNilaiKelasChange()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
@@ -1238,6 +1244,25 @@
                 appData.profile.availableClasses = DEFAULT_AVAILABLE_CLASSES.slice();
             }
             if (!Array.isArray(appData.profile.kelasDiampu)) appData.profile.kelasDiampu = [];
+            // Kompatibilitas data lama: mapel berupa string diubah menjadi objek { nama, kelas }
+            const defaultMapelKelas = appData.profile.kelasDiampu.length > 0
+                ? appData.profile.kelasDiampu.slice()
+                : appData.profile.availableClasses.slice();
+            appData.profile.mapelList = appData.profile.mapelList.map(function(item) {
+                if (typeof item === 'string') {
+                    return { nama: item.trim(), kelas: defaultMapelKelas.slice() };
+                }
+                if (item && typeof item === 'object') {
+                    const nama = String(item.nama || item.name || '').trim();
+                    const kelas = Array.isArray(item.kelas)
+                        ? item.kelas.map(function(k) { return String(k); }).filter(Boolean)
+                        : defaultMapelKelas.slice();
+                    return { nama: nama, kelas: kelas };
+                }
+                return null;
+            }).filter(function(item) {
+                return item && item.nama;
+            });
             if (appData.profile.yayasan === undefined) appData.profile.yayasan = '';
             if (appData.profile.npsn === undefined) appData.profile.npsn = '';
             if (appData.profile.nsm === undefined) appData.profile.nsm = '';
@@ -1249,8 +1274,25 @@
             return appData.profile;
         }
 
-        function getMapelList() {
+        function getMapelEntries() {
             return getProfile().mapelList;
+        }
+
+        function getMapelList() {
+            return getMapelEntries().map(function(m) { return m.nama; });
+        }
+
+        function getMapelKelasList(mapel) {
+            const entry = (typeof mapel === 'string')
+                ? getMapelEntries().find(function(m) { return m.nama.toLowerCase() === mapel.toLowerCase(); })
+                : mapel;
+            return (entry && Array.isArray(entry.kelas)) ? entry.kelas.filter(Boolean).slice() : [];
+        }
+
+        function getMapelsForKelas(kelas) {
+            return getMapelEntries().filter(function(m) {
+                return getMapelKelasList(m).indexOf(kelas) !== -1;
+            });
         }
 
         function getKelasDiampu() {
@@ -1650,32 +1692,60 @@
             populateSelectOptions('siswa-kelas', kelasForInput);
             populateSelectOptions('rekap-absen-kelas', kelasList, 'Semua Kelas');
 
-            ['nilai-filter-kelas', 'absen-kelas'].forEach(function(selId) {
-                const el = document.getElementById(selId);
-                if (!el) return;
+            const absenKelasEl = document.getElementById('absen-kelas');
+            if (absenKelasEl) {
                 if (kelasList.length === 0) {
-                    el.innerHTML = '<option value="">Belum ada kelas (Atur di Profil)</option>';
-                    el.value = '';
+                    absenKelasEl.innerHTML = '<option value="">Belum ada kelas (Atur di Profil)</option>';
+                    absenKelasEl.value = '';
                 } else {
-                    populateSelectOptions(selId, kelasList);
-                }
-            });
-
-            const mapelEl = document.getElementById('nilai-filter-mapel');
-            if (mapelEl) {
-                if (mapelList.length === 0) {
-                    mapelEl.innerHTML = '<option value="">Belum ada mapel (Atur di Profil)</option>';
-                    mapelEl.value = '';
-                } else {
-                    const prevMapel = mapelEl.value;
-                    mapelEl.innerHTML = mapelList.map(function(m) {
-                        return '<option value="' + escapeHTML(m) + '">' + escapeHTML(m) + '</option>';
-                    }).join('');
-                    mapelEl.value = (mapelList.indexOf(prevMapel) !== -1) ? prevMapel : mapelList[0];
+                    populateSelectOptions('absen-kelas', kelasList);
                 }
             }
 
+            // Daftar kelas Input Nilai: gabungan kelas diajar & kelas yang dipilih pada tiap mapel
+            const kelasForNilai = kelasList.slice();
+            getMapelEntries().forEach(function(m) {
+                getMapelKelasList(m).forEach(function(k) {
+                    if (kelasForNilai.indexOf(k) === -1) kelasForNilai.push(k);
+                });
+            });
+            const nilaiKelasEl = document.getElementById('nilai-filter-kelas');
+            if (nilaiKelasEl) {
+                if (kelasForNilai.length === 0) {
+                    nilaiKelasEl.innerHTML = '<option value="">Belum ada kelas (Atur di Profil)</option>';
+                    nilaiKelasEl.value = '';
+                } else {
+                    populateSelectOptions('nilai-filter-kelas', kelasForNilai);
+                }
+            }
+            populateNilaiMapelOptions();
+
             refreshIcons();
+        }
+
+        function populateNilaiMapelOptions() {
+            const kelasEl = document.getElementById('nilai-filter-kelas');
+            const mapelEl = document.getElementById('nilai-filter-mapel');
+            if (!mapelEl) return;
+            const kelas = kelasEl ? kelasEl.value : '';
+            const entries = getMapelEntries();
+            const names = (kelas ? getMapelsForKelas(kelas) : entries).map(function(m) { return m.nama; });
+
+            if (names.length === 0) {
+                mapelEl.innerHTML = '<option value="">' + (kelas ? 'Belum ada mapel untuk kelas ini' : 'Belum ada mapel (Atur di Profil)') + '</option>';
+                mapelEl.value = '';
+                return;
+            }
+            const prev = mapelEl.value;
+            mapelEl.innerHTML = names.map(function(m) {
+                return '<option value="' + escapeHTML(m) + '">' + escapeHTML(m) + '</option>';
+            }).join('');
+            mapelEl.value = (prev && names.indexOf(prev) !== -1) ? prev : names[0];
+        }
+
+        function onNilaiKelasChange() {
+            populateNilaiMapelOptions();
+            renderNilaiTable();
         }
 
         function populateTahunPelajaranOptions(selectedYear) {
@@ -1698,6 +1768,16 @@
 
         function renderProfilSection() {
             const prof = getProfile();
+            const defaultKelas = (prof.kelasDiampu.length > 0 ? prof.kelasDiampu : prof.availableClasses).slice();
+            const draftAvailableClasses = prof.availableClasses.slice();
+            const draftMapelList = prof.mapelList.map(function(item) {
+                const nama = (typeof item === 'string') ? item : item.nama;
+                const kelas = (item && Array.isArray(item.kelas)) ? item.kelas.slice() : [];
+                kelas.forEach(function(k) {
+                    if (draftAvailableClasses.indexOf(k) === -1) draftAvailableClasses.push(k);
+                });
+                return { nama: nama, kelas: kelas };
+            });
             profileDraft = {
                 yayasan: prof.yayasan || '',
                 namaMadrasah: prof.namaMadrasah || '',
@@ -1710,9 +1790,10 @@
                 nipKepala: prof.nipKepala || '',
                 guruPengampu: prof.guruPengampu || '',
                 nipGuru: prof.nipGuru || '',
-                mapelList: prof.mapelList.slice(),
-                availableClasses: prof.availableClasses.slice(),
-                kelasDiampu: prof.kelasDiampu.slice()
+                mapelList: draftMapelList,
+                availableClasses: draftAvailableClasses,
+                kelasDiampu: prof.kelasDiampu.slice(),
+                newMapelKelas: defaultKelas.slice()
             };
 
             const parsed = parseTahunAjaranString(prof.tahunAjaran);
@@ -1739,6 +1820,7 @@
 
             renderProfilLogoPreview();
             renderProfilMapelChips();
+            renderMapelKelasPicker();
             renderQuickMapelButtons();
             renderProfilKelasGrid();
             updateProfilLivePreview();
@@ -1821,19 +1903,89 @@
             updateProfilLivePreview();
         }
 
+        function renderMapelKelasPicker() {
+            const container = document.getElementById('profil-mapel-kelas-picker');
+            if (!container || !profileDraft) return;
+            if (!Array.isArray(profileDraft.newMapelKelas)) profileDraft.newMapelKelas = [];
+            if (profileDraft.availableClasses.length === 0) {
+                container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Belum ada pilihan kelas. Tambahkan kelas di bawah.</span>';
+                return;
+            }
+            container.innerHTML = profileDraft.availableClasses.map(function(k, idx) {
+                const active = profileDraft.newMapelKelas.indexOf(k) !== -1;
+                const cls = active
+                    ? 'bg-indigo-600 border-indigo-600 text-white font-semibold'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100';
+                return '<button type="button" onclick="toggleNewMapelKelas(' + idx + ')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] transition-colors ' + cls + '">' +
+                    (active ? '&#10003; ' : '+ ') + escapeHTML(k) +
+                    '</button>';
+            }).join('');
+        }
+
+        function toggleNewMapelKelas(classIdx) {
+            if (!profileDraft) return;
+            const kelasName = profileDraft.availableClasses[classIdx];
+            if (!kelasName) return;
+            if (!Array.isArray(profileDraft.newMapelKelas)) profileDraft.newMapelKelas = [];
+            const found = profileDraft.newMapelKelas.indexOf(kelasName);
+            if (found > -1) {
+                profileDraft.newMapelKelas.splice(found, 1);
+            } else {
+                profileDraft.newMapelKelas.push(kelasName);
+            }
+            renderMapelKelasPicker();
+        }
+
         function renderProfilMapelChips() {
             const container = document.getElementById('profil-mapel-chips');
             if (!container || !profileDraft) return;
             if (profileDraft.mapelList.length === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-400 italic">Belum ada mata pelajaran dipilih. Tambahkan di atas atau klik tombol cepat di bawah.</span>';
+                container.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-400 italic">Belum ada mata pelajaran. Tambahkan di atas atau klik tombol cepat di bawah.</div>';
                 return;
             }
             container.innerHTML = profileDraft.mapelList.map(function(m, idx) {
-                return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">' +
-                    '<span>' + escapeHTML(m) + '</span>' +
-                    '<button type="button" onclick="removeMapelItem(' + idx + ')" class="hover:text-rose-600 transition-colors" title="Hapus">&times;</button>' +
-                    '</span>';
+                const kelasList = Array.isArray(m.kelas) ? m.kelas : [];
+                const kelasSummary = kelasList.length > 0
+                    ? 'Kelas: ' + kelasList.map(function(k) { return escapeHTML(k); }).join(', ')
+                    : 'Belum ada kelas dipilih';
+                const kelasButtons = profileDraft.availableClasses.map(function(k, kIdx) {
+                    const active = kelasList.indexOf(k) !== -1;
+                    const cls = active
+                        ? 'bg-indigo-50 border-indigo-400 text-indigo-700 font-semibold'
+                        : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50';
+                    return '<button type="button" onclick="toggleMapelKelas(' + idx + ', ' + kIdx + ')" class="px-2 py-1 rounded-lg border text-[11px] transition-colors ' + cls + '">' +
+                        (active ? '&#10003; ' : '') + escapeHTML(k) +
+                        '</button>';
+                }).join('');
+                return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                        '<div class="min-w-0">' +
+                            '<p class="text-xs font-bold text-indigo-700 truncate">' + escapeHTML(m.nama) + '</p>' +
+                            '<p class="text-[11px] ' + (kelasList.length > 0 ? 'text-slate-500' : 'text-rose-500 font-semibold') + '">' + kelasSummary + '</p>' +
+                        '</div>' +
+                        '<button type="button" onclick="removeMapelItem(' + idx + ')" class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus mapel">' +
+                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span>' +
+                        '</button>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap gap-1.5">' + kelasButtons + '</div>' +
+                '</div>';
             }).join('');
+            refreshIcons();
+        }
+
+        function toggleMapelKelas(mapelIdx, classIdx) {
+            if (!profileDraft) return;
+            const mapel = profileDraft.mapelList[mapelIdx];
+            const kelasName = profileDraft.availableClasses[classIdx];
+            if (!mapel || !kelasName) return;
+            if (!Array.isArray(mapel.kelas)) mapel.kelas = [];
+            const found = mapel.kelas.indexOf(kelasName);
+            if (found > -1) {
+                mapel.kelas.splice(found, 1);
+            } else {
+                mapel.kelas.push(kelasName);
+            }
+            renderProfilMapelChips();
         }
 
         function renderQuickMapelButtons() {
@@ -1844,17 +1996,37 @@
             }).join('');
         }
 
+        function addMapelEntry(name, kelas) {
+            if (!profileDraft) return false;
+            const cleanName = String(name || '').trim();
+            if (!cleanName) return false;
+            const exists = profileDraft.mapelList.some(function(item) {
+                return item.nama.toLowerCase() === cleanName.toLowerCase();
+            });
+            if (exists) {
+                showToast('Mata pelajaran tersebut sudah ada.', 'info');
+                return false;
+            }
+            const cleanKelas = Array.isArray(kelas) ? kelas.filter(Boolean).slice() : [];
+            if (cleanKelas.length === 0) {
+                showToast('Pilih minimal satu kelas untuk mapel ini.', 'error');
+                return false;
+            }
+            profileDraft.mapelList.push({ nama: cleanName, kelas: cleanKelas });
+            cleanKelas.forEach(function(k) {
+                if (profileDraft.availableClasses.indexOf(k) === -1) profileDraft.availableClasses.push(k);
+            });
+            renderProfilMapelChips();
+            renderMapelKelasPicker();
+            updateProfilLivePreview();
+            return true;
+        }
+
         function addQuickMapel(idx) {
             const name = QUICK_MAPEL_SUGGESTIONS[idx];
             if (!name || !profileDraft) return;
-            const exists = profileDraft.mapelList.some(function(item) {
-                return item.toLowerCase() === name.toLowerCase();
-            });
-            if (!exists) {
-                profileDraft.mapelList.push(name);
-                renderProfilMapelChips();
-                updateProfilLivePreview();
-            }
+            const kelas = Array.isArray(profileDraft.newMapelKelas) ? profileDraft.newMapelKelas : [];
+            addMapelEntry(name, kelas);
         }
 
         function addMapelFromInput() {
@@ -1862,16 +2034,9 @@
             if (!input || !profileDraft) return;
             const name = input.value.trim();
             if (!name) return;
-            const exists = profileDraft.mapelList.some(function(item) {
-                return item.toLowerCase() === name.toLowerCase();
-            });
-            if (exists) {
-                showToast('Mata pelajaran tersebut sudah ada.', 'info');
-            } else {
-                profileDraft.mapelList.push(name);
+            const kelas = Array.isArray(profileDraft.newMapelKelas) ? profileDraft.newMapelKelas : [];
+            if (addMapelEntry(name, kelas)) {
                 input.value = '';
-                renderProfilMapelChips();
-                updateProfilLivePreview();
             }
         }
 
@@ -1923,6 +2088,8 @@
             }
             input.value = '';
             renderProfilKelasGrid();
+            renderProfilMapelChips();
+            renderMapelKelasPicker();
             updateProfilLivePreview();
         }
 
@@ -1999,6 +2166,22 @@
                 return el ? el.value.trim() : '';
             };
 
+            const finalMapelList = profileDraft.mapelList.map(function(m) {
+                return {
+                    nama: String(m.nama || '').trim(),
+                    kelas: Array.isArray(m.kelas) ? m.kelas.slice() : []
+                };
+            }).filter(function(m) { return m.nama; });
+
+            const finalAvailableClasses = profileDraft.availableClasses.slice();
+            const finalKelasDiampu = profileDraft.kelasDiampu.slice();
+            finalMapelList.forEach(function(m) {
+                m.kelas.forEach(function(k) {
+                    if (finalAvailableClasses.indexOf(k) === -1) finalAvailableClasses.push(k);
+                    if (finalKelasDiampu.indexOf(k) === -1) finalKelasDiampu.push(k);
+                });
+            });
+
             appData.profile = {
                 yayasan: getVal('profil-yayasan'),
                 namaMadrasah: getVal('profil-nama-madrasah'),
@@ -2011,13 +2194,19 @@
                 nipKepala: getVal('profil-nip-kepala'),
                 guruPengampu: getVal('profil-guru-pengampu'),
                 nipGuru: getVal('profil-nip-guru'),
-                mapelList: profileDraft.mapelList.slice(),
-                availableClasses: profileDraft.availableClasses.slice(),
-                kelasDiampu: profileDraft.kelasDiampu.slice()
+                mapelList: finalMapelList,
+                availableClasses: finalAvailableClasses,
+                kelasDiampu: finalKelasDiampu
             };
+            profileDraft.mapelList = finalMapelList.map(function(m) {
+                return { nama: m.nama, kelas: m.kelas.slice() };
+            });
+            profileDraft.availableClasses = finalAvailableClasses.slice();
+            profileDraft.kelasDiampu = finalKelasDiampu.slice();
 
             saveData();
             syncProfileUI();
+            renderProfilSection();
             renderDashboard();
             renderNilaiTable();
             renderAbsensiHarian();
