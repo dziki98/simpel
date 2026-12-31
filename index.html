@@ -218,7 +218,7 @@
                     </div>
                     <div class="min-w-0">
                         <h1 id="sidebar-madrasah-name" class="text-sm font-bold text-white leading-tight truncate">SIMPEL</h1>
-                        <p id="sidebar-sub-name" class="text-[10px] text-blue-100/80 leading-tight" title="Sistem Informasi Manajemen Penilaian &amp; Laporan">Sistem Informasi Manajemen Penilaian &amp; Laporan</p>
+                        <p id="sidebar-sub-name" class="text-[9px] text-blue-100/80 leading-snug" title="Sistem Informasi Manajemen Penilaian &amp; Laporan">Sistem Informasi Manajemen Penilaian &amp; Laporan</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 text-blue-100/80 hover:text-white rounded-lg">
@@ -1951,9 +1951,9 @@
             if (sideName) sideName.textContent = 'SIMPEL';
             const sideSub = document.getElementById('sidebar-sub-name');
             if (sideSub) {
-                sideSub.textContent = prof.namaMadrasah || 'Sistem Informasi Manajemen Penilaian & Laporan';
+                sideSub.textContent = 'Sistem Informasi Manajemen Penilaian & Laporan';
                 sideSub.title = prof.namaMadrasah
-                    ? prof.namaMadrasah + (prof.tahunAjaran ? ' • ' + prof.tahunAjaran : '')
+                    ? 'Sistem Informasi Manajemen Penilaian & Laporan • ' + prof.namaMadrasah + (prof.tahunAjaran ? ' • ' + prof.tahunAjaran : '')
                     : 'Sistem Informasi Manajemen Penilaian & Laporan';
             }
 
