@@ -1700,6 +1700,7 @@
         // ==========================================
         const DEFAULT_GRADE_COMPONENTS = [
             { id: 'tugas', name: 'Tugas', weight: 30 },
+            { id: 'uh1', name: 'UH 1', weight: 0 },
             { id: 'uts', name: 'UTS', weight: 30 },
             { id: 'uas', name: 'UAS', weight: 40 }
         ];
@@ -1865,6 +1866,7 @@
                 }),
                 gradeComponentsByClass: {},
                 gradeComponentsByClassMapel: {},
+                gradeComponentsDefaultsVersion: 2,
                 grades: {},
                 attendance: {}
             };
@@ -2048,6 +2050,33 @@
         function getDefaultGradeComponents() {
             return DEFAULT_GRADE_COMPONENTS.map(function(c) {
                 return { id: c.id, name: c.name, weight: c.weight };
+            });
+        }
+
+        function appendDefaultUH1(components) {
+            const normalized = normalizeGradeComponents(components);
+            if (!normalized) return components;
+            const hasUH1 = normalized.some(function(c) {
+                const id = String(c.id || '').trim().toLowerCase();
+                const name = String(c.name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+                return id === 'uh1' || name.replace(/\s/g, '') === 'uh1';
+            });
+            if (!hasUH1) normalized.splice(1, 0, { id: 'uh1', name: 'UH 1', weight: 0 });
+            return normalized;
+        }
+
+        function migrateDefaultUH1Components() {
+            if (!appData || typeof appData !== 'object') return;
+            appData.gradeComponents = appendDefaultUH1(appData.gradeComponents) || getDefaultGradeComponents();
+            const byClassMapel = appData.gradeComponentsByClassMapel;
+            if (!byClassMapel || typeof byClassMapel !== 'object' || Array.isArray(byClassMapel)) return;
+            Object.keys(byClassMapel).forEach(function(kelas) {
+                const byMapel = byClassMapel[kelas];
+                if (!byMapel || typeof byMapel !== 'object' || Array.isArray(byMapel)) return;
+                Object.keys(byMapel).forEach(function(mapel) {
+                    const updated = appendDefaultUH1(byMapel[mapel]);
+                    if (Array.isArray(updated)) byMapel[mapel] = updated;
+                });
             });
         }
 
@@ -2256,11 +2285,17 @@
                             : DEFAULT_GRADE_COMPONENTS.map(function(c) { return { id: c.id, name: c.name, weight: c.weight }; }),
                         gradeComponentsByClass: parsedCompByClass,
                         gradeComponentsByClassMapel: parsedCompByClassMapel,
+                        gradeComponentsDefaultsVersion: Number(remoteDoc.gradeComponentsDefaultsVersion) || 0,
                         grades: parsedGrades,
                         attendance: parsedAttendance
                     };
                 } else {
                     appData = createEmptyData();
+                }
+
+                if (!appData.gradeComponentsDefaultsVersion || appData.gradeComponentsDefaultsVersion < 2) {
+                    migrateDefaultUH1Components();
+                    appData.gradeComponentsDefaultsVersion = 2;
                 }
 
                 getProfile();
@@ -5169,6 +5204,7 @@
                     gradeComponents: payload.gradeComponents || [],
                     gradeComponentsByClassJson: JSON.stringify(payload.gradeComponentsByClass || {}),
                     gradeComponentsByClassMapelJson: JSON.stringify(payload.gradeComponentsByClassMapel || {}),
+                    gradeComponentsDefaultsVersion: Number(payload.gradeComponentsDefaultsVersion) || 2,
                     gradesJson: JSON.stringify(payload.grades || {}),
                     attendanceJson: JSON.stringify(payload.attendance || {}),
                     updatedAt: new Date().toISOString()
