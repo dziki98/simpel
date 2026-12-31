@@ -303,9 +303,7 @@
             background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)) !important;
             border-color: var(--border) !important;
         }
-        html.dark #auth-modal .text-sky-900 { color: #bae6fd !important; }
-        html.dark #auth-modal .text-slate-800 { color: #e2e8f0 !important; }
-        #modal-siswa, #modal-pengaturan-nilai, #modal-kenaikan, #modal-confirm, #auth-modal {
+        #modal-siswa, #modal-pengaturan-nilai, #modal-kenaikan, #modal-confirm {
             background-color: rgba(2, 6, 23, 0.62) !important;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -658,15 +656,10 @@
                         <p id="sidebar-guru-role" class="text-xs text-blue-100/75 truncate">Atur Profil Madrasah</p>
                     </div>
                 </div>
-                <div class="mb-2.5 px-2.5 py-1.5 rounded-lg bg-slate-950/25 border border-white/15 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-[10px] text-blue-100/65 uppercase font-semibold">User ID Firebase</p>
-                        <p id="sidebar-user-id" class="text-[10px] font-mono text-blue-50/90 truncate">Menghubungkan...</p>
-                    </div>
-                    <button type="button" onclick="copyUserId()" class="shrink-0 p-1 text-blue-100/80 hover:text-white rounded transition-colors" title="Salin User ID">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
+                <button type="button" id="sidebar-logout-button" onclick="logoutFirebaseAccount()" class="hidden w-full mb-2 flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-white/15 text-xs font-semibold text-blue-100/80 hover:text-white hover:bg-white/10 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Keluar dari akun</span>
+                </button>
                 <button type="button" onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-blue-100/75 hover:text-rose-100 hover:bg-rose-500/20 rounded-lg transition-colors">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     <span>Kosongkan Semua Data</span>
@@ -689,7 +682,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button type="button" id="account-button" onclick="openAuthModal()" title="Masuk agar data tersinkron di semua perangkat" aria-label="Login atau atur akun" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">
+                    <button type="button" id="account-button" onclick="goToLoginPage()" title="Masuk agar data tersinkron di semua perangkat" aria-label="Login atau atur akun" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">
                         <i data-lucide="user-round" class="w-4 h-4"></i>
                         <span id="account-button-label" class="hidden sm:inline truncate max-w-[8rem]">Masuk</span>
                     </button>
@@ -1623,60 +1616,6 @@
         </div>
     </div>
 
-    <!-- Modal Login & Sinkronisasi Akun -->
-    <div id="auth-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="app-modal bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
-            <div class="p-5 sm:p-6 space-y-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 shrink-0 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
-                            <i data-lucide="cloud-check" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-base font-bold text-slate-900">Akun &amp; Sinkronisasi</h3>
-                            <p id="auth-current-status" class="text-xs text-slate-500 mt-1">Memeriksa status akun...</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="closeAuthModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg" aria-label="Tutup">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-900 leading-relaxed">
-                    Gunakan email dan kata sandi yang sama di semua PC/HP. Pada perangkat yang menyimpan data, pilih <strong>Hubungkan data perangkat ini</strong> agar UID dan data Firebase tetap sama. Di perangkat baru, pilih <strong>Masuk</strong>.
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
-                    <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition-colors">Masuk</button>
-                    <button type="button" id="auth-tab-link" onclick="setAuthMode('link')" class="px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">Hubungkan data</button>
-                </div>
-
-                <form id="auth-form" onsubmit="submitAuthForm(event)" class="space-y-3">
-                    <div>
-                        <label for="auth-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
-                        <input id="auth-email" type="email" autocomplete="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl">
-                    </div>
-                    <div>
-                        <label for="auth-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata sandi</label>
-                        <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl">
-                    </div>
-                    <p id="auth-mode-help" class="text-[11px] text-slate-500 leading-relaxed">Masuk ke akun yang sama untuk membuka data di perangkat ini.</p>
-                    <button type="submit" id="auth-submit-button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl text-sm font-semibold shadow-sm">
-                        <i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk</span>
-                    </button>
-                </form>
-
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" id="auth-reset-button" onclick="sendAuthPasswordReset()" class="text-xs font-semibold text-sky-700 hover:text-sky-900">Lupa kata sandi?</button>
-                    <button type="button" id="auth-logout-button" onclick="logoutFirebaseAccount()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-800">Keluar dari akun</button>
-                </div>
-            </div>
-            <div class="px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500">
-                Kata sandi diproses oleh Firebase Authentication dan tidak disimpan oleh SIMPEL.
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
@@ -1709,7 +1648,6 @@
         // State aplikasi utama (awal kosong, akan disinkronkan dari Firebase)
         let appData = null;
         let firebaseSaveQueue = Promise.resolve();
-        let firebaseAuthMode = 'login';
         let currentFirebaseAccount = null;
         let hasLoadedInitialData = false;
         let profileDraft = null;
@@ -2161,197 +2099,38 @@
             currentFirebaseAccount = account || null;
             const buttonLabel = document.getElementById('account-button-label');
             const accountButton = document.getElementById('account-button');
-            const statusEl = document.getElementById('auth-current-status');
-            const logoutButton = document.getElementById('auth-logout-button');
-            const linkTab = document.getElementById('auth-tab-link');
+            const logoutButton = document.getElementById('sidebar-logout-button');
             const email = account && account.email ? account.email : '';
             const isAnonymous = !account || account.isAnonymous;
 
             if (buttonLabel) buttonLabel.textContent = email || (isAnonymous ? 'Masuk' : 'Akun');
             if (accountButton) {
                 accountButton.title = email
-                    ? 'Akun SIMPEL: ' + email
+                    ? 'Kelola akun SIMPEL: ' + email
                     : 'Masuk agar data tersinkron di semua perangkat';
             }
-            if (statusEl) {
-                statusEl.textContent = email
-                    ? 'Masuk sebagai ' + email + ' • data tersinkron antarperangkat.'
-                    : 'Belum ada akun email. Akun anonim ini hanya tersedia pada perangkat ini.';
-            }
             if (logoutButton) logoutButton.classList.toggle('hidden', isAnonymous);
-            if (linkTab) {
-                linkTab.disabled = !isAnonymous;
-                linkTab.classList.toggle('opacity-50', !isAnonymous);
-                linkTab.title = isAnonymous ? '' : 'Akun email sudah aktif di perangkat ini.';
-            }
-            if (document.getElementById('auth-modal') && !document.getElementById('auth-modal').classList.contains('hidden')) {
-                setAuthMode(firebaseAuthMode);
-            }
         }
 
         window.updateFirebaseAccountUI = updateFirebaseAccountUI;
 
-        function openAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            if (!modal) return;
-            const emailInput = document.getElementById('auth-email');
-            if (emailInput && currentFirebaseAccount && currentFirebaseAccount.email && !emailInput.value) {
-                emailInput.value = currentFirebaseAccount.email;
-            }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setAuthMode('login');
-            refreshIcons();
-        }
-
-        function closeAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function setAuthMode(mode) {
-            firebaseAuthMode = mode === 'link' ? 'link' : 'login';
-            const loginTab = document.getElementById('auth-tab-login');
-            const linkTab = document.getElementById('auth-tab-link');
-            const help = document.getElementById('auth-mode-help');
-            const submit = document.getElementById('auth-submit-button');
-            const reset = document.getElementById('auth-reset-button');
-            const password = document.getElementById('auth-password');
-            const isLink = firebaseAuthMode === 'link';
-            if (isLink && currentFirebaseAccount && !currentFirebaseAccount.isAnonymous) {
-                firebaseAuthMode = 'login';
-                return setAuthMode('login');
-            }
-            if (loginTab) {
-                loginTab.className = 'px-3 py-2.5 rounded-lg text-xs font-semibold ' + (!isLink ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-800') + ' transition-colors';
-            }
-            if (linkTab) {
-                linkTab.className = 'px-3 py-2.5 rounded-lg text-xs font-semibold ' + (isLink ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-800') + ' transition-colors';
-            }
-            if (help) {
-                help.textContent = isLink
-                    ? 'Akun email ini akan ditautkan ke UID Firebase perangkat ini, sehingga data yang sudah tersimpan tetap ikut akun.'
-                    : 'Masuk ke akun email yang sama untuk membuka data dari PC atau HP lain.';
-            }
-            if (submit) {
-                const label = submit.querySelector('span');
-                if (label) label.textContent = isLink ? 'Hubungkan & simpan data perangkat ini' : 'Masuk';
-            }
-            if (password) password.autocomplete = isLink ? 'new-password' : 'current-password';
-            if (reset) reset.classList.toggle('hidden', isLink);
-        }
-
-        function hasCurrentDeviceData() {
-            if (!appData) return false;
-            const prof = appData.profile || {};
-            return (appData.students || []).length > 0
-                || (appData.alumni || []).length > 0
-                || Object.keys(appData.grades || {}).length > 0
-                || Object.keys(appData.attendance || {}).length > 0
-                || !!(prof.namaMadrasah || prof.yayasan || (prof.mapelList || []).length);
-        }
-
-        async function submitAuthForm(event) {
-            if (event) event.preventDefault();
-            const emailEl = document.getElementById('auth-email');
-            const passwordEl = document.getElementById('auth-password');
-            const submit = document.getElementById('auth-submit-button');
-            const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
-            const password = passwordEl ? passwordEl.value : '';
-            if (!email || !password) {
-                showToast('Masukkan email dan kata sandi.', 'error');
-                return;
-            }
-            if (firebaseAuthMode === 'login' && currentFirebaseAccount && currentFirebaseAccount.isAnonymous && hasCurrentDeviceData()) {
-                showToast('Perangkat ini masih memakai data akun anonim. Pilih “Hubungkan data” agar data tersebut tetap tersambung.', 'error');
-                return;
-            }
-            if (!window.firebaseBackend || typeof window.firebaseBackend.authenticate !== 'function') {
-                showToast('Layanan akun belum siap. Tunggu koneksi Firebase lalu coba lagi.', 'error');
-                return;
-            }
-            if (submit) submit.disabled = true;
-            try {
-                if (firebaseAuthMode === 'link') {
-                    const dataSaved = await saveData();
-                    if (!dataSaved) return;
-                }
-                await firebaseSaveQueue;
-                const result = await window.firebaseBackend.authenticate(firebaseAuthMode, email, password);
-                closeAuthModal();
-                showToast(result && result.message ? result.message : 'Akun SIMPEL berhasil diperbarui.');
-                if (passwordEl) passwordEl.value = '';
-            } catch (error) {
-                const code = error && error.code ? error.code : '';
-                let message = error && error.message ? error.message : 'Tidak dapat memproses akun.';
-                if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use') {
-                    message = 'Email sudah terdaftar. Pilih Masuk pada perangkat baru; untuk mempertahankan data perangkat ini, gunakan email yang belum terdaftar atau minta bantuan migrasi.';
-                } else if (code === 'auth/weak-password') {
-                    message = 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
-                } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-                    message = 'Email atau kata sandi tidak cocok.';
-                } else if (code === 'auth/operation-not-allowed') {
-                    message = 'Login email belum diaktifkan di Firebase. Hubungi administrator.';
-                } else if (code === 'auth/network-request-failed') {
-                    message = 'Koneksi internet terputus. Periksa jaringan lalu coba lagi.';
-                }
-                showToast(message, 'error');
-            } finally {
-                if (submit) submit.disabled = false;
-            }
-        }
-
-        async function sendAuthPasswordReset() {
-            const emailEl = document.getElementById('auth-email');
-            const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
-            if (!email) {
-                showToast('Isi email terlebih dahulu untuk reset kata sandi.', 'error');
-                return;
-            }
-            if (!window.firebaseBackend || typeof window.firebaseBackend.resetPassword !== 'function') {
-                showToast('Layanan akun belum siap. Tunggu koneksi Firebase lalu coba lagi.', 'error');
-                return;
-            }
-            try {
-                await window.firebaseBackend.resetPassword(email);
-                showToast('Jika email terdaftar, tautan reset kata sandi akan dikirim ke email tersebut.');
-            } catch (error) {
-                showToast('Gagal meminta reset kata sandi: ' + (error.message || error), 'error');
-            }
+        function goToLoginPage() {
+            window.location.href = 'login.html';
         }
 
         async function logoutFirebaseAccount() {
-            if (!window.firebaseBackend || typeof window.firebaseBackend.logout !== 'function') return;
+            if (!window.firebaseBackend || typeof window.firebaseBackend.logout !== 'function') {
+                goToLoginPage();
+                return;
+            }
             try {
                 await firebaseSaveQueue;
                 await window.firebaseBackend.logout();
-                closeAuthModal();
-                showToast('Akun telah dikeluarkan dari perangkat ini.');
+                showToast('Anda sudah keluar dari akun SIMPEL.');
+                goToLoginPage();
             } catch (error) {
                 showToast('Gagal keluar dari akun: ' + (error.message || error), 'error');
             }
-        }
-
-        function copyUserId() {
-            const uidEl = document.getElementById('sidebar-user-id');
-            const uid = uidEl ? uidEl.textContent.trim() : '';
-            if (!uid || uid === 'Menghubungkan...' || uid === 'Belum dikonfigurasi') return;
-
-            const temp = document.createElement('textarea');
-            temp.value = uid;
-            temp.style.position = 'fixed';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('User ID Firebase disalin ke clipboard.');
-            } catch (e) {
-                showToast('Gagal menyalin User ID.', 'error');
-            }
-            document.body.removeChild(temp);
         }
 
         function applyRemoteData(remoteDoc) {
@@ -5208,10 +4987,6 @@
             getAuth,
             signInWithCustomToken,
             signInAnonymously,
-            signInWithEmailAndPassword,
-            linkWithCredential,
-            EmailAuthProvider,
-            sendPasswordResetEmail,
             signOut,
             setPersistence,
             browserLocalPersistence,
@@ -5245,8 +5020,6 @@
 
         function publishAuthState(user) {
             currentUser = user || null;
-            const uidEl = document.getElementById('sidebar-user-id');
-            if (uidEl) uidEl.textContent = currentUser ? currentUser.uid : 'Belum masuk';
             if (typeof window.updateFirebaseAccountUI === 'function') {
                 window.updateFirebaseAccountUI(currentUser ? {
                     uid: currentUser.uid,
@@ -5289,8 +5062,6 @@
                 onStatusUpdateCallback = onStatusUpdate;
                 if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey === 'PASTE_API_KEY_ANDA') {
                     if (onStatusUpdate) onStatusUpdate('error', 'Isi Config Firebase');
-                    const uidEl = document.getElementById('sidebar-user-id');
-                    if (uidEl) uidEl.textContent = 'Belum dikonfigurasi';
                     if (onDataReceived) onDataReceived(null);
                     return;
                 }
@@ -5333,35 +5104,13 @@
             }
         }
 
-        async function authenticateAccount(mode, email, password) {
-            if (!auth || !currentUser) throw new Error('Firebase belum terhubung.');
-            if (mode === 'link') {
-                if (!currentUser.isAnonymous) {
-                    const error = new Error('Perangkat ini sudah memakai akun email.');
-                    error.code = 'auth/link-requires-anonymous-user';
-                    throw error;
-                }
-                const credential = EmailAuthProvider.credential(email, password);
-                const result = await linkWithCredential(currentUser, credential);
-                connectUserToState(result.user);
-                return { message: 'Akun berhasil dihubungkan. UID dan data perangkat ini tetap sama.' };
-            }
-
-            const result = await signInWithEmailAndPassword(auth, email, password);
-            connectUserToState(result.user);
-            return { message: 'Berhasil masuk. Data akan dimuat dari akun Firebase yang sama.' };
-        }
-
-        async function resetAccountPassword(email) {
-            if (!auth) throw new Error('Firebase belum terhubung.');
-            return sendPasswordResetEmail(auth, email);
-        }
-
         async function logoutAccount() {
             if (!auth) throw new Error('Firebase belum terhubung.');
+            if (unsubscribeState) unsubscribeState();
+            unsubscribeState = null;
+            stateListenerVersion++;
             await signOut(auth);
-            const anonymousCredential = await signInAnonymously(auth);
-            connectUserToState(anonymousCredential.user);
+            publishAuthState(null);
         }
 
         async function saveToFirebase(payload, onStatusUpdate) {
@@ -5401,8 +5150,6 @@
         window.firebaseBackend = {
             init: initFirebase,
             save: saveToFirebase,
-            authenticate: authenticateAccount,
-            resetPassword: resetAccountPassword,
             logout: logoutAccount
         };
 

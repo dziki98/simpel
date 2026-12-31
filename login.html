@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07172c">
+    <title>Masuk SIMPEL — Sinkronisasi Akun</title>
+    <link rel="icon" type="image/png" href="favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #10243a;
+            --muted: #64748b;
+            --line: #dce7f0;
+            --blue: #2563eb;
+            --cyan: #06b6d4;
+            --mint: #10b981;
+            --glass: rgba(255,255,255,.92);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px 16px;
+            display: grid;
+            place-items: center;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 4% 5%, rgba(59,130,246,.23), transparent 34%),
+                radial-gradient(ellipse at 96% 12%, rgba(6,182,212,.18), transparent 30%),
+                radial-gradient(ellipse at 90% 100%, rgba(16,185,129,.2), transparent 38%),
+                #f3f7fc;
+            font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+        }
+        button, input { font: inherit; }
+        .login-shell { width: min(100%, 980px); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid rgba(255,255,255,.75); border-radius: 30px; background: var(--glass); box-shadow: 0 34px 90px -38px rgba(15,35,60,.38); backdrop-filter: blur(20px); }
+        .brand-panel { position: relative; overflow: hidden; padding: 44px; display: flex; flex-direction: column; justify-content: space-between; min-height: 620px; color: #fff; background: radial-gradient(circle at 15% 12%, rgba(56,189,248,.34), transparent 34%), radial-gradient(circle at 90% 82%, rgba(52,211,153,.3), transparent 34%), linear-gradient(145deg,#07172c 0%,#123b63 52%,#087e72 100%); }
+        .brand-panel::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.2; background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px); background-size:34px 34px; mask-image:linear-gradient(to bottom,#000,transparent 85%); }
+        .brand-content,.brand-footer { position: relative; z-index: 1; }
+        .brand-lockup { display:flex; align-items:center; gap:13px; }
+        .brand-lockup img { width:52px; height:52px; object-fit:contain; border:1px solid rgba(255,255,255,.28); border-radius:16px; background:rgba(255,255,255,.95); padding:4px; box-shadow:0 12px 30px rgba(2,8,23,.22); }
+        .brand-lockup strong { display:block; font-size:23px; letter-spacing:-.7px; font-weight:800; }
+        .brand-lockup span { display:block; margin-top:3px; color:rgba(224,242,254,.78); font-size:10px; line-height:1.45; }
+        .brand-copy { margin-top:88px; max-width:370px; }
+        .eyebrow { color:#a5f3fc; font-size:10px; font-weight:800; letter-spacing:.19em; text-transform:uppercase; }
+        .brand-copy h1 { margin:13px 0 12px; font-size:clamp(29px,4vw,43px); letter-spacing:-1.7px; line-height:1.12; }
+        .brand-copy p { margin:0; color:rgba(226,242,250,.8); font-size:13px; line-height:1.8; }
+        .feature-list { display:grid; gap:12px; margin-top:28px; }
+        .feature { display:flex; align-items:center; gap:11px; color:#e4f5ff; font-size:12px; font-weight:600; }
+        .check { display:grid; place-items:center; flex:none; width:24px; height:24px; border:1px solid rgba(255,255,255,.24); border-radius:8px; background:rgba(255,255,255,.12); color:#a7f3d0; }
+        .brand-footer { color:rgba(224,242,254,.62); font-size:10px; }
+        .form-panel { padding:42px clamp(24px,5vw,54px); display:flex; flex-direction:column; justify-content:center; }
+        .mobile-brand { display:none; }
+        .form-panel h2 { margin:0; font-size:27px; letter-spacing:-1px; font-weight:800; }
+        .form-intro { margin:8px 0 22px; color:var(--muted); font-size:12px; line-height:1.7; }
+        .state-note { min-height:42px; margin-bottom:18px; padding:11px 12px; border:1px solid #d5edf7; border-radius:12px; background:#effaff; color:#28617d; font-size:10px; line-height:1.55; }
+        .state-note.warn { border-color:#f5deb2; background:#fff8e9; color:#825d1c; }
+        .tabs { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:4px; margin-bottom:20px; border:1px solid var(--line); border-radius:14px; background:#f4f7fa; }
+        .tab { min-height:39px; border:0; border-radius:10px; background:transparent; color:#64748b; font-size:11px; font-weight:750; cursor:pointer; transition:.18s ease; }
+        .tab.active { background:#fff; color:#14314d; box-shadow:0 2px 8px rgba(15,35,60,.1); }
+        .tab:disabled { opacity:.45; cursor:not-allowed; }
+        .field { margin-bottom:15px; }
+        .field label { display:block; margin-bottom:7px; color:#334155; font-size:11px; font-weight:750; }
+        .field input { width:100%; min-height:47px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; outline:none; background:#f8fafc; color:var(--ink); font-size:13px; transition:border-color .18s,box-shadow .18s,background .18s; }
+        .field input:focus { border-color:#38bdf8; background:#fff; box-shadow:0 0 0 4px rgba(14,165,233,.13); }
+        .field input::placeholder { color:#9aa9b9; }
+        .help { min-height:34px; margin:4px 0 15px; color:#64748b; font-size:10px; line-height:1.6; }
+        .primary { width:100%; min-height:48px; display:flex; align-items:center; justify-content:center; gap:9px; border:1px solid rgba(255,255,255,.25); border-radius:13px; background:linear-gradient(120deg,#2563eb,#0ea5e9 46%,#10b981); color:#fff; font-size:12px; font-weight:800; box-shadow:0 12px 27px -14px rgba(14,165,233,.7); cursor:pointer; transition:transform .18s,filter .18s,box-shadow .18s; }
+        .primary:hover { transform:translateY(-1px); filter:saturate(1.08); box-shadow:0 16px 30px -14px rgba(14,165,233,.76); }
+        .primary:disabled { opacity:.6; cursor:wait; transform:none; }
+        .links { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:15px; }
+        .text-button,.back-link { padding:4px 0; border:0; background:transparent; color:#14799b; font-size:10px; font-weight:750; text-decoration:none; cursor:pointer; }
+        .text-button:hover,.back-link:hover { color:#075985; text-decoration:underline; }
+        .logout-button { display:none; color:#be123c; }
+        .fineprint { margin-top:26px; padding-top:16px; border-top:1px solid #e8eef3; color:#8492a2; font-size:9px; line-height:1.7; text-align:center; }
+        .toast { position:fixed; right:20px; bottom:20px; z-index:5; max-width:min(420px,calc(100vw - 32px)); padding:13px 16px; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:#10243a; color:#fff; box-shadow:0 14px 35px rgba(15,35,60,.24); font-size:11px; line-height:1.5; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s ease; }
+        .toast.show { opacity:1; transform:translateY(0); }
+        .toast.error { background:#9f263e; }
+        @media(max-width:760px) {
+            body { padding:0; display:block; }
+            .login-shell { width:100%; min-height:100vh; display:block; border:0; border-radius:0; background:rgba(255,255,255,.94); }
+            .brand-panel { display:none; }
+            .form-panel { min-height:100vh; padding:26px 23px 34px; justify-content:flex-start; }
+            .mobile-brand { display:flex; align-items:center; gap:10px; margin-bottom:43px; }
+            .mobile-brand img { width:42px; height:42px; border:1px solid #d9e8ef; border-radius:13px; padding:3px; background:#fff; }
+            .mobile-brand strong { font-size:18px; font-weight:850; letter-spacing:-.5px; }
+            .mobile-brand small { display:block; margin-top:2px; color:#6b8190; font-size:8px; }
+            .form-panel h2 { font-size:25px; }
+            .form-intro { margin-bottom:20px; }
+            .state-note { font-size:10px; }
+            .toast { left:14px; right:14px; bottom:14px; max-width:none; }
+        }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+    </style>
+</head>
+<body>
+    <main class="login-shell">
+        <section class="brand-panel" aria-label="Tentang SIMPEL">
+            <div class="brand-content">
+                <div class="brand-lockup">
+                    <img src="SIMPEL.png" alt="Logo SIMPEL">
+                    <div><strong>SIMPEL</strong><span>Sistem Informasi Manajemen<br>Penilaian &amp; Laporan</span></div>
+                </div>
+                <div class="brand-copy">
+                    <div class="eyebrow">Akun &amp; Sinkronisasi</div>
+                    <h1>Data madrasah,<br>siap di mana saja.</h1>
+                    <p>Gunakan satu akun untuk membuka profil, siswa, nilai, dan absensi dari PC maupun HP.</p>
+                    <div class="feature-list">
+                        <div class="feature"><span class="check">✓</span><span>Data tersinkron melalui Firebase</span></div>
+                        <div class="feature"><span class="check">✓</span><span>UID lama tetap sama saat data ditautkan</span></div>
+                        <div class="feature"><span class="check">✓</span><span>Kata sandi dikelola langsung oleh Firebase</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="brand-footer">SIMPEL • Sistem Informasi Manajemen Penilaian &amp; Laporan</div>
+        </section>
+
+        <section class="form-panel">
+            <div class="mobile-brand">
+                <img src="SIMPEL.png" alt="">
+                <div><strong>SIMPEL</strong><small>Sistem Informasi Manajemen Penilaian &amp; Laporan</small></div>
+            </div>
+            <h2 id="form-title">Masuk ke SIMPEL</h2>
+            <p class="form-intro">Masuk menggunakan akun yang sama untuk menyinkronkan data SIMPEL di semua perangkat.</p>
+            <div id="auth-state-note" class="state-note">Menghubungkan ke Firebase Authentication...</div>
+
+            <div class="tabs" role="tablist" aria-label="Pilih metode akun">
+                <button type="button" id="tab-login" class="tab active" onclick="setMode('login')">Masuk</button>
+                <button type="button" id="tab-link" class="tab" onclick="setMode('link')">Hubungkan data</button>
+            </div>
+
+            <form id="login-form">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" autocomplete="email" required placeholder="nama@email.com">
+                </div>
+                <div class="field">
+                    <label for="password">Kata sandi</label>
+                    <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter">
+                </div>
+                <p id="form-help" class="help">Masuk dengan akun email dan kata sandi yang sama di semua perangkat.</p>
+                <button id="submit-button" class="primary" type="submit"><span id="submit-label">Masuk</span><span aria-hidden="true">→</span></button>
+            </form>
+
+            <div class="links">
+                <button id="reset-button" type="button" class="text-button" onclick="resetPassword()">Lupa kata sandi?</button>
+                <button id="logout-button" type="button" class="text-button logout-button" onclick="logoutFromLoginPage()">Keluar dari akun</button>
+                <a class="back-link" href="index.html">Kembali ke aplikasi</a>
+            </div>
+
+            <p class="fineprint">Untuk perangkat yang sudah memiliki data, pilih <strong>Hubungkan data</strong> terlebih dahulu. Pada PC lain, pilih <strong>Masuk</strong> dengan email yang sama. Jangan bagikan kata sandi kepada siapa pun.</p>
+        </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import {
+            getAuth,
+            onAuthStateChanged,
+            setPersistence,
+            browserLocalPersistence,
+            signInAnonymously,
+            signInWithEmailAndPassword,
+            linkWithCredential,
+            EmailAuthProvider,
+            sendPasswordResetEmail,
+            signOut
+        } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: 'AIzaSyBzZUQ59SYTrjjg33IfGskoo7Q7ctGCo-E',
+            authDomain: 'eduadmin-madrasah.firebaseapp.com',
+            projectId: 'eduadmin-madrasah',
+            storageBucket: 'eduadmin-madrasah.firebasestorage.app',
+            messagingSenderId: '808644785920',
+            appId: '1:808644785920:web:df3936d933f0cb2e9e25e5',
+            measurementId: 'G-YM9GRST569'
+        };
+        const APP_DATA_ID = 'eduadmin-madrasah';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+        let mode = 'login';
+        let initialized = false;
+
+        const noteEl = document.getElementById('auth-state-note');
+        const formEl = document.getElementById('login-form');
+        const emailEl = document.getElementById('email');
+        const passwordEl = document.getElementById('password');
+        const submitButton = document.getElementById('submit-button');
+        const toastEl = document.getElementById('toast');
+
+        function toast(message, error) {
+            toastEl.textContent = message;
+            toastEl.classList.toggle('error', !!error);
+            toastEl.classList.add('show');
+            window.clearTimeout(toast.timer);
+            toast.timer = window.setTimeout(() => toastEl.classList.remove('show'), 4800);
+        }
+
+        function setMode(nextMode) {
+            mode = nextMode === 'link' ? 'link' : 'login';
+            if (mode === 'link' && currentUser && !currentUser.isAnonymous) mode = 'login';
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-link').classList.toggle('active', mode === 'link');
+            document.getElementById('tab-link').disabled = !!(currentUser && !currentUser.isAnonymous);
+            document.getElementById('form-title').textContent = mode === 'link' ? 'Hubungkan data perangkat ini' : 'Masuk ke SIMPEL';
+            document.getElementById('submit-label').textContent = mode === 'link' ? 'Hubungkan & buat akun' : 'Masuk';
+            document.getElementById('form-help').textContent = mode === 'link'
+                ? 'Akun email akan ditautkan ke UID perangkat ini. Data Firebase yang sudah tersimpan tetap berada di jalur yang sama.'
+                : 'Masuk dengan akun email dan kata sandi yang sama di semua perangkat.';
+            document.getElementById('reset-button').style.display = mode === 'link' ? 'none' : '';
+            passwordEl.autocomplete = mode === 'link' ? 'new-password' : 'current-password';
+        }
+        window.setMode = setMode;
+
+        function hasMeaningfulCloudData(data) {
+            if (!data) return false;
+            const profile = data.profile || {};
+            const grades = data.gradesJson ? safeParse(data.gradesJson) : (data.grades || {});
+            const attendance = data.attendanceJson ? safeParse(data.attendanceJson) : (data.attendance || {});
+            return (data.students || []).length > 0
+                || (data.alumni || []).length > 0
+                || Object.keys(grades || {}).length > 0
+                || Object.keys(attendance || {}).length > 0
+                || !!(profile.namaMadrasah || profile.yayasan || (profile.mapelList || []).length);
+        }
+        function safeParse(value) { try { return JSON.parse(value); } catch (e) { return {}; } }
+
+        function updateAuthState(user) {
+            currentUser = user || null;
+            const logoutButton = document.getElementById('logout-button');
+            const linkTab = document.getElementById('tab-link');
+            const email = currentUser && currentUser.email ? currentUser.email : '';
+            if (email) emailEl.value = email;
+            if (logoutButton) logoutButton.style.display = email ? 'inline-block' : 'none';
+            if (linkTab) linkTab.disabled = !!(currentUser && !currentUser.isAnonymous);
+            if (!noteEl) return;
+            if (currentUser && !currentUser.isAnonymous) {
+                noteEl.classList.remove('warn');
+                noteEl.textContent = 'Sudah masuk sebagai ' + email + '. Akun ini dapat digunakan di perangkat lain.';
+            } else if (currentUser) {
+                noteEl.classList.add('warn');
+                noteEl.textContent = 'Perangkat ini memakai akun anonim. Untuk menjaga data di perangkat ini, pilih “Hubungkan data” sebelum berpindah ke akun lain.';
+            } else {
+                noteEl.classList.remove('warn');
+                noteEl.textContent = 'Belum masuk. Gunakan email dan kata sandi untuk membuka data bersama.';
+            }
+            if (!initialized) setMode(mode);
+        }
+
+        async function initializeAuthPage() {
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                await new Promise(resolve => {
+                    let unsubscribe = null;
+                    let finished = false;
+                    unsubscribe = onAuthStateChanged(auth, user => {
+                        if (finished) return;
+                        finished = true;
+                        if (unsubscribe) unsubscribe();
+                        updateAuthState(user);
+                        resolve();
+                    });
+                });
+                initialized = true;
+                setMode('login');
+            } catch (error) {
+                noteEl.textContent = 'Gagal memuat akun Firebase. Periksa koneksi internet lalu muat ulang halaman.';
+                noteEl.classList.add('warn');
+                toast(error.message || 'Firebase Authentication gagal dimuat.', true);
+            }
+        }
+
+        formEl.addEventListener('submit', async event => {
+            event.preventDefault();
+            const email = emailEl.value.trim().toLowerCase();
+            const password = passwordEl.value;
+            if (!email || password.length < 6) {
+                toast('Masukkan email dan kata sandi minimal 6 karakter.', true);
+                return;
+            }
+            submitButton.disabled = true;
+            const oldText = document.getElementById('submit-label').textContent;
+            document.getElementById('submit-label').textContent = mode === 'link' ? 'Menghubungkan…' : 'Memeriksa akun…';
+            try {
+                if (mode === 'link') {
+                    if (!auth.currentUser) {
+                        await signInAnonymously(auth);
+                        currentUser = auth.currentUser;
+                    }
+                    if (!currentUser || !currentUser.isAnonymous) {
+                        throw Object.assign(new Error('Akun email sudah aktif. Gunakan Masuk di perangkat ini.'), { code: 'auth/link-requires-anonymous-user' });
+                    }
+                    const credential = EmailAuthProvider.credential(email, password);
+                    const linked = await linkWithCredential(currentUser, credential);
+                    if (linked.user.uid !== currentUser.uid) throw new Error('UID akun berubah dan data tidak saya pindahkan otomatis.');
+                    updateAuthState(linked.user);
+                    setMode('login');
+                    toast('Akun berhasil dihubungkan. UID dan jalur data perangkat ini tetap sama.');
+                    window.setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+                } else {
+                    if (currentUser && currentUser.isAnonymous) {
+                        const anonymousState = await getDoc(doc(db, 'artifacts', APP_DATA_ID, 'users', currentUser.uid, 'eduadmin', 'state'));
+                        if (anonymousState.exists() && hasMeaningfulCloudData(anonymousState.data())) {
+                            throw Object.assign(new Error('Perangkat ini masih memiliki data di akun anonim. Pilih “Hubungkan data” agar data tersebut tidak tertinggal.'), { code: 'app/anonymous-data-present' });
+                        }
+                    }
+                    const signedIn = await signInWithEmailAndPassword(auth, email, password);
+                    updateAuthState(signedIn.user);
+                    toast('Berhasil masuk. Mengarahkan ke data SIMPEL…');
+                    window.setTimeout(() => { window.location.href = 'index.html'; }, 650);
+                }
+                passwordEl.value = '';
+            } catch (error) {
+                const code = error && error.code ? error.code : '';
+                let message = error && error.message ? error.message : 'Tidak dapat memproses akun.';
+                if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use') {
+                    message = 'Email sudah terdaftar. Pilih Masuk pada perangkat baru. Untuk menjaga data anonim perangkat ini, diperlukan migrasi akun.';
+                } else if (code === 'auth/weak-password') {
+                    message = 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
+                } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                    message = 'Email atau kata sandi tidak cocok.';
+                } else if (code === 'auth/operation-not-allowed') {
+                    message = 'Login email belum diaktifkan di Firebase.';
+                } else if (code === 'auth/network-request-failed') {
+                    message = 'Koneksi internet terputus. Periksa jaringan lalu coba lagi.';
+                }
+                toast(message, true);
+            } finally {
+                submitButton.disabled = false;
+                document.getElementById('submit-label').textContent = oldText;
+            }
+        });
+
+        async function resetPassword() {
+            const email = emailEl.value.trim().toLowerCase();
+            if (!email) return toast('Isi email terlebih dahulu untuk reset kata sandi.', true);
+            try {
+                await sendPasswordResetEmail(auth, email);
+                toast('Jika email terdaftar, tautan reset kata sandi akan dikirim ke email tersebut.');
+            } catch (error) {
+                if (error.code === 'auth/invalid-email') return toast('Format email tidak valid.', true);
+                toast('Tidak dapat mengirim tautan reset saat ini. Periksa email dan koneksi.', true);
+            }
+        }
+        window.resetPassword = resetPassword;
+
+        async function logoutFromLoginPage() {
+            try {
+                await signOut(auth);
+                updateAuthState(null);
+                toast('Anda sudah keluar dari akun.');
+            } catch (error) {
+                toast('Gagal keluar dari akun: ' + (error.message || error), true);
+            }
+        }
+        window.logoutFromLoginPage = logoutFromLoginPage;
+
+        initializeAuthPage();
+    </script>
+</body>
+</html>
