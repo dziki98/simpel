@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduAdmin — Aplikasi Administrasi Guru &amp; Madrasah</title>
+    <title>SIMPEL — Sistem Informasi Manajemen Penilaian &amp; Laporan</title>
+    <meta name="description" content="SIMPEL — Sistem Informasi Manajemen Penilaian &amp; Laporan untuk administrasi guru dan madrasah.">
+    <meta name="application-name" content="SIMPEL">
+    <meta name="apple-mobile-web-app-title" content="SIMPEL">
+    <!-- Favicon sementara; ganti dengan SIMPEL.png setelah file diunggah -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScxJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjMjU2M2ViJy8+PHN0b3Agb2Zmc2V0PScuNTUnIHN0b3AtY29sb3I9JyMwZDk0ODgnLz48c3RvcCBvZmZzZXQ9JzEnIHN0b3AtY29sb3I9JyMxMGI5ODEnLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0nNjQnIGhlaWdodD0nNjQnIHJ4PScxNScgZmlsbD0ndXJsKCNnKScvPjx0ZXh0IHg9JzMyJyB5PSc0NScgZm9udC1mYW1pbHk9J0FyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmJyBmb250LXNpemU9JzM4JyBmb250LXdlaWdodD0nODAwJyBmaWxsPScjZmZmZmZmJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJz5TPC90ZXh0Pjwvc3ZnPg==">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -208,8 +213,8 @@
                         <i data-lucide="graduation-cap" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 id="sidebar-madrasah-name" class="text-sm font-bold text-white leading-tight truncate">EduAdmin</h1>
-                        <p id="sidebar-sub-name" class="text-[11px] text-blue-100/75 truncate">Administrasi Guru</p>
+                        <h1 id="sidebar-madrasah-name" class="text-sm font-bold text-white leading-tight truncate">SIMPEL</h1>
+                        <p id="sidebar-sub-name" class="text-[10px] text-blue-100/80 leading-tight" title="Sistem Informasi Manajemen Penilaian &amp; Laporan">Sistem Informasi Manajemen Penilaian &amp; Laporan</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 text-blue-100/80 hover:text-white rounded-lg">
@@ -1939,9 +1944,14 @@
                 }
             }
             const sideName = document.getElementById('sidebar-madrasah-name');
-            if (sideName) sideName.textContent = prof.namaMadrasah || 'EduAdmin';
+            if (sideName) sideName.textContent = 'SIMPEL';
             const sideSub = document.getElementById('sidebar-sub-name');
-            if (sideSub) sideSub.textContent = prof.tahunAjaran || 'Administrasi Guru';
+            if (sideSub) {
+                sideSub.textContent = prof.namaMadrasah || 'Sistem Informasi Manajemen Penilaian & Laporan';
+                sideSub.title = prof.namaMadrasah
+                    ? prof.namaMadrasah + (prof.tahunAjaran ? ' • ' + prof.tahunAjaran : '')
+                    : 'Sistem Informasi Manajemen Penilaian & Laporan';
+            }
 
             // 2. Sidebar guru footer
             const sideInitials = document.getElementById('sidebar-guru-initials');
