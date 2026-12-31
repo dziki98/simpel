@@ -9,6 +9,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        try {
+            if (localStorage.getItem('eduadmin-theme') === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
     <style>
         :root {
             color-scheme: light;
@@ -79,12 +84,38 @@
         .toast { position:fixed; right:20px; bottom:20px; z-index:5; max-width:min(420px,calc(100vw - 32px)); padding:13px 16px; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:#10243a; color:#fff; box-shadow:0 14px 35px rgba(15,35,60,.24); font-size:11px; line-height:1.5; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s ease; }
         .toast.show { opacity:1; transform:translateY(0); }
         .toast.error { background:#9f263e; }
+        .panel-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:30px; }
+        .theme-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:7px 11px; border:1px solid var(--line); border-radius:11px; background:var(--glass); color:var(--muted); font-size:10px; font-weight:750; cursor:pointer; transition:.18s ease; }
+        .theme-button:hover { border-color:#38bdf8; color:var(--ink); transform:translateY(-1px); }
+        .theme-glyph { font-size:15px; line-height:1; }
+        html.dark { color-scheme:dark; --ink:#e2e8f0; --muted:#9aadc1; --line:rgba(148,163,184,.2); --glass:rgba(11,23,41,.93); }
+        html.dark body { color:var(--ink); background:radial-gradient(ellipse at 4% 5%,rgba(37,99,235,.26),transparent 34%),radial-gradient(ellipse at 96% 12%,rgba(6,182,212,.18),transparent 30%),radial-gradient(ellipse at 90% 100%,rgba(16,185,129,.16),transparent 38%),#060c19; }
+        html.dark .login-shell { border-color:rgba(148,163,184,.13); background:var(--glass); box-shadow:0 34px 90px -38px rgba(0,0,0,.72); }
+        html.dark .form-panel h2 { color:#f1f5f9; }
+        html.dark .form-intro,html.dark .help { color:#9aadc1; }
+        html.dark .state-note { background:rgba(14,116,144,.18); border-color:rgba(56,189,248,.2); color:#bae6fd; }
+        html.dark .state-note.warn { background:rgba(146,92,16,.18); border-color:rgba(245,158,11,.25); color:#fde68a; }
+        html.dark .tabs { background:#0b1729; border-color:var(--line); }
+        html.dark .tab { color:#9aadc1; }
+        html.dark .tab.active { background:#1b2c43; color:#f1f5f9; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+        html.dark .field label { color:#d5e0ec; }
+        html.dark .field input { background:#091426; border-color:rgba(100,116,139,.45); color:#e2e8f0; }
+        html.dark .field input:focus { background:#0d1b30; border-color:#38bdf8; }
+        html.dark .field input::placeholder { color:#6f8298; }
+        html.dark .text-button,html.dark .back-link { color:#67d8e8; }
+        html.dark .text-button:hover,html.dark .back-link:hover { color:#a5f3fc; }
+        html.dark .logout-button { color:#fda4af; }
+        html.dark .fineprint { border-color:var(--line); color:#8093aa; }
+        html.dark .mobile-brand strong { color:#f1f5f9; }
+        html.dark .mobile-brand small { color:#9aadc1; }
+        html.dark .mobile-brand img { background:#fff; }
+        html.dark .theme-button { background:rgba(15,28,48,.84); border-color:var(--line); color:#cbd5e1; }
         @media(max-width:760px) {
             body { padding:0; display:block; }
             .login-shell { width:100%; min-height:100vh; display:block; border:0; border-radius:0; background:rgba(255,255,255,.94); }
             .brand-panel { display:none; }
             .form-panel { min-height:100vh; padding:26px 23px 34px; justify-content:flex-start; }
-            .mobile-brand { display:flex; align-items:center; gap:10px; margin-bottom:43px; }
+            .mobile-brand { display:flex; align-items:center; gap:10px; margin-bottom:0; }
             .mobile-brand img { width:42px; height:42px; border:1px solid #d9e8ef; border-radius:13px; padding:3px; background:#fff; }
             .mobile-brand strong { font-size:18px; font-weight:850; letter-spacing:-.5px; }
             .mobile-brand small { display:block; margin-top:2px; color:#6b8190; font-size:8px; }
@@ -110,7 +141,7 @@
                     <p>Gunakan satu akun untuk membuka profil, siswa, nilai, dan absensi dari PC maupun HP.</p>
                     <div class="feature-list">
                         <div class="feature"><span class="check">✓</span><span>Data tersinkron melalui Firebase</span></div>
-                        <div class="feature"><span class="check">✓</span><span>UID lama tetap sama saat data ditautkan</span></div>
+                        <div class="feature"><span class="check">✓</span><span>Data perangkat tetap mengikuti UID yang sama</span></div>
                         <div class="feature"><span class="check">✓</span><span>Kata sandi dikelola langsung oleh Firebase</span></div>
                     </div>
                 </div>
@@ -119,9 +150,14 @@
         </section>
 
         <section class="form-panel">
-            <div class="mobile-brand">
-                <img src="SIMPEL.png" alt="">
-                <div><strong>SIMPEL</strong><small>Sistem Informasi Manajemen Penilaian &amp; Laporan</small></div>
+            <div class="panel-top">
+                <div class="mobile-brand">
+                    <img src="SIMPEL.png" alt="">
+                    <div><strong>SIMPEL</strong><small>Sistem Informasi Manajemen Penilaian &amp; Laporan</small></div>
+                </div>
+                <button type="button" id="login-theme-toggle" class="theme-button" aria-label="Ganti mode tampilan" onclick="toggleLoginTheme()">
+                    <span id="login-theme-glyph" class="theme-glyph">☾</span><span id="login-theme-label">Mode gelap</span>
+                </button>
             </div>
             <h2 id="form-title">Masuk ke SIMPEL</h2>
             <p class="form-intro">Masuk menggunakan akun yang sama untuk menyinkronkan data SIMPEL di semua perangkat.</p>
@@ -129,7 +165,7 @@
 
             <div class="tabs" role="tablist" aria-label="Pilih metode akun">
                 <button type="button" id="tab-login" class="tab active" onclick="setMode('login')">Masuk</button>
-                <button type="button" id="tab-link" class="tab" onclick="setMode('link')">Hubungkan data</button>
+                <button type="button" id="tab-register" class="tab" onclick="setMode('register')">Daftar akun</button>
             </div>
 
             <form id="login-form">
@@ -151,10 +187,30 @@
                 <a class="back-link" href="index.html">Kembali ke aplikasi</a>
             </div>
 
-            <p class="fineprint">Untuk perangkat yang sudah memiliki data, pilih <strong>Hubungkan data</strong> terlebih dahulu. Pada PC lain, pilih <strong>Masuk</strong> dengan email yang sama. Jangan bagikan kata sandi kepada siapa pun.</p>
+            <p class="fineprint">Pada perangkat yang menyimpan data, pilih <strong>Daftar akun</strong> agar akun dan UID perangkat tetap terjaga. Di PC lain, pilih <strong>Masuk</strong> dengan email yang sama. Jangan bagikan kata sandi kepada siapa pun.</p>
         </section>
     </main>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+        (function() {
+            function syncThemeButton() {
+                const dark = document.documentElement.classList.contains('dark');
+                const glyph = document.getElementById('login-theme-glyph');
+                const label = document.getElementById('login-theme-label');
+                if (glyph) glyph.textContent = dark ? '☼' : '☾';
+                if (label) label.textContent = dark ? 'Mode terang' : 'Mode gelap';
+                const meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', dark ? '#060c19' : '#07172c');
+            }
+            window.toggleLoginTheme = function() {
+                const dark = !document.documentElement.classList.contains('dark');
+                document.documentElement.classList.toggle('dark', dark);
+                try { localStorage.setItem('eduadmin-theme', dark ? 'dark' : 'light'); } catch (e) {}
+                syncThemeButton();
+            };
+            syncThemeButton();
+        })();
+    </script>
 
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
@@ -205,18 +261,18 @@
         }
 
         function setMode(nextMode) {
-            mode = nextMode === 'link' ? 'link' : 'login';
-            if (mode === 'link' && currentUser && !currentUser.isAnonymous) mode = 'login';
+            mode = nextMode === 'register' ? 'register' : 'login';
+            if (mode === 'register' && currentUser && !currentUser.isAnonymous) mode = 'login';
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-            document.getElementById('tab-link').classList.toggle('active', mode === 'link');
-            document.getElementById('tab-link').disabled = !!(currentUser && !currentUser.isAnonymous);
-            document.getElementById('form-title').textContent = mode === 'link' ? 'Hubungkan data perangkat ini' : 'Masuk ke SIMPEL';
-            document.getElementById('submit-label').textContent = mode === 'link' ? 'Hubungkan & buat akun' : 'Masuk';
-            document.getElementById('form-help').textContent = mode === 'link'
-                ? 'Akun email akan ditautkan ke UID perangkat ini. Data Firebase yang sudah tersimpan tetap berada di jalur yang sama.'
+            document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+            document.getElementById('tab-register').disabled = !!(currentUser && !currentUser.isAnonymous);
+            document.getElementById('form-title').textContent = mode === 'register' ? 'Buat akun SIMPEL' : 'Masuk ke SIMPEL';
+            document.getElementById('submit-label').textContent = mode === 'register' ? 'Daftar akun' : 'Masuk';
+            document.getElementById('form-help').textContent = mode === 'register'
+                ? 'Daftar dengan email. Pada perangkat anonim, UID dan data Firebase yang tersimpan akan tetap dipertahankan.'
                 : 'Masuk dengan akun email dan kata sandi yang sama di semua perangkat.';
-            document.getElementById('reset-button').style.display = mode === 'link' ? 'none' : '';
-            passwordEl.autocomplete = mode === 'link' ? 'new-password' : 'current-password';
+            document.getElementById('reset-button').style.display = mode === 'register' ? 'none' : '';
+            passwordEl.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
         }
         window.setMode = setMode;
 
@@ -236,18 +292,18 @@
         function updateAuthState(user) {
             currentUser = user || null;
             const logoutButton = document.getElementById('logout-button');
-            const linkTab = document.getElementById('tab-link');
+            const registerTab = document.getElementById('tab-register');
             const email = currentUser && currentUser.email ? currentUser.email : '';
             if (email) emailEl.value = email;
             if (logoutButton) logoutButton.style.display = email ? 'inline-block' : 'none';
-            if (linkTab) linkTab.disabled = !!(currentUser && !currentUser.isAnonymous);
+            if (registerTab) registerTab.disabled = !!(currentUser && !currentUser.isAnonymous);
             if (!noteEl) return;
             if (currentUser && !currentUser.isAnonymous) {
                 noteEl.classList.remove('warn');
                 noteEl.textContent = 'Sudah masuk sebagai ' + email + '. Akun ini dapat digunakan di perangkat lain.';
             } else if (currentUser) {
                 noteEl.classList.add('warn');
-                noteEl.textContent = 'Perangkat ini memakai akun anonim. Untuk menjaga data di perangkat ini, pilih “Hubungkan data” sebelum berpindah ke akun lain.';
+                noteEl.textContent = 'Perangkat ini memakai akun sementara. Pilih “Daftar akun” untuk mempertahankan UID dan data perangkat sebelum memakai PC lain.';
             } else {
                 noteEl.classList.remove('warn');
                 noteEl.textContent = 'Belum masuk. Gunakan email dan kata sandi untuk membuka data bersama.';
@@ -288,9 +344,9 @@
             }
             submitButton.disabled = true;
             const oldText = document.getElementById('submit-label').textContent;
-            document.getElementById('submit-label').textContent = mode === 'link' ? 'Menghubungkan…' : 'Memeriksa akun…';
+            document.getElementById('submit-label').textContent = mode === 'register' ? 'Membuat akun…' : 'Memeriksa akun…';
             try {
-                if (mode === 'link') {
+                if (mode === 'register') {
                     if (!auth.currentUser) {
                         await signInAnonymously(auth);
                         currentUser = auth.currentUser;
@@ -303,13 +359,13 @@
                     if (linked.user.uid !== currentUser.uid) throw new Error('UID akun berubah dan data tidak saya pindahkan otomatis.');
                     updateAuthState(linked.user);
                     setMode('login');
-                    toast('Akun berhasil dihubungkan. UID dan jalur data perangkat ini tetap sama.');
+                    toast('Akun berhasil dibuat. UID dan data perangkat ini tetap sama.');
                     window.setTimeout(() => { window.location.href = 'index.html'; }, 1000);
                 } else {
                     if (currentUser && currentUser.isAnonymous) {
                         const anonymousState = await getDoc(doc(db, 'artifacts', APP_DATA_ID, 'users', currentUser.uid, 'eduadmin', 'state'));
                         if (anonymousState.exists() && hasMeaningfulCloudData(anonymousState.data())) {
-                            throw Object.assign(new Error('Perangkat ini masih memiliki data di akun anonim. Pilih “Hubungkan data” agar data tersebut tidak tertinggal.'), { code: 'app/anonymous-data-present' });
+                            throw Object.assign(new Error('Perangkat ini masih memiliki data di akun sementara. Pilih “Daftar akun” agar data tersebut tetap tersambung.'), { code: 'app/anonymous-data-present' });
                         }
                     }
                     const signedIn = await signInWithEmailAndPassword(auth, email, password);

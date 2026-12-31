@@ -660,10 +660,6 @@
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span>Keluar dari akun</span>
                 </button>
-                <button type="button" onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-blue-100/75 hover:text-rose-100 hover:bg-rose-500/20 rounded-lg transition-colors">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>Kosongkan Semua Data</span>
-                </button>
             </div>
         </aside>
 
@@ -2100,14 +2096,13 @@
             const buttonLabel = document.getElementById('account-button-label');
             const accountButton = document.getElementById('account-button');
             const logoutButton = document.getElementById('sidebar-logout-button');
-            const email = account && account.email ? account.email : '';
             const isAnonymous = !account || account.isAnonymous;
 
-            if (buttonLabel) buttonLabel.textContent = email || (isAnonymous ? 'Masuk' : 'Akun');
+            if (buttonLabel) buttonLabel.textContent = isAnonymous ? 'Masuk' : 'Akun';
             if (accountButton) {
-                accountButton.title = email
-                    ? 'Kelola akun SIMPEL: ' + email
-                    : 'Masuk agar data tersinkron di semua perangkat';
+                accountButton.title = isAnonymous
+                    ? 'Masuk agar data tersinkron di semua perangkat'
+                    : 'Kelola akun SIMPEL';
             }
             if (logoutButton) logoutButton.classList.toggle('hidden', isAnonymous);
         }
@@ -2352,25 +2347,6 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             confirmCallback = null;
-        }
-
-        function confirmResetData() {
-            openConfirmModal(
-                'Kosongkan Semua Data?',
-                'Seluruh data profil madrasah, siswa, alumni, nilai, dan absensi di Firebase akan dihapus dan kembali kosong.',
-                function() {
-                    appData = createEmptyData();
-                    saveData('Semua data berhasil disimpan dalam keadaan kosong ke Firebase.');
-                    syncProfileUI();
-                    renderProfilSection();
-                    renderDashboard();
-                    renderSiswaTable();
-                    renderAlumniTable();
-                    renderNilaiTable();
-                    renderAbsensiHarian();
-                    renderRekapAbsensi();
-                }
-            );
         }
 
         // ==========================================
