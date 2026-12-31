@@ -1699,10 +1699,7 @@
         // 1. KONSTANTA & STATE APLIKASI
         // ==========================================
         const DEFAULT_GRADE_COMPONENTS = [
-            { id: 'tugas', name: 'Tugas', weight: 30 },
-            { id: 'uh1', name: 'UH 1', weight: 0 },
-            { id: 'uts', name: 'UTS', weight: 30 },
-            { id: 'uas', name: 'UAS', weight: 40 }
+            { id: 'uh1', name: 'UH 1', weight: 100 }
         ];
 
         // Kelas tidak lagi memakai default bawaan; daftar kelas diambil dari data siswa yang diupload
@@ -1866,7 +1863,7 @@
                 }),
                 gradeComponentsByClass: {},
                 gradeComponentsByClassMapel: {},
-                gradeComponentsDefaultsVersion: 2,
+                gradeComponentsDefaultsVersion: 3,
                 grades: {},
                 attendance: {}
             };
@@ -2054,15 +2051,9 @@
         }
 
         function appendDefaultUH1(components) {
-            const normalized = normalizeGradeComponents(components);
-            if (!normalized) return components;
-            const hasUH1 = normalized.some(function(c) {
-                const id = String(c.id || '').trim().toLowerCase();
-                const name = String(c.name || '').trim().replace(/\s+/g, ' ').toLowerCase();
-                return id === 'uh1' || name.replace(/\s/g, '') === 'uh1';
-            });
-            if (!hasUH1) normalized.splice(1, 0, { id: 'uh1', name: 'UH 1', weight: 0 });
-            return normalized;
+            // Sistem baru memakai hanya satu jenis penilaian default: UH 1.
+            void components;
+            return getDefaultGradeComponents();
         }
 
         function migrateDefaultUH1Components() {
@@ -2294,10 +2285,10 @@
                     appData = createEmptyData();
                 }
 
-                if (!appData.gradeComponentsDefaultsVersion || appData.gradeComponentsDefaultsVersion < 2) {
+                if (!appData.gradeComponentsDefaultsVersion || appData.gradeComponentsDefaultsVersion < 3) {
                     migrateDefaultUH1Components();
-                    appData.gradeComponentsDefaultsVersion = 2;
-                    migratedGradeDefaults = !!(remoteDoc && typeof remoteDoc === 'object');
+                    appData.gradeComponentsDefaultsVersion = 3;
+                    migratedGradeDefaults = true;
                 }
 
                 getProfile();
@@ -5207,7 +5198,7 @@
                     gradeComponents: payload.gradeComponents || [],
                     gradeComponentsByClassJson: JSON.stringify(payload.gradeComponentsByClass || {}),
                     gradeComponentsByClassMapelJson: JSON.stringify(payload.gradeComponentsByClassMapel || {}),
-                    gradeComponentsDefaultsVersion: Number(payload.gradeComponentsDefaultsVersion) || 2,
+                    gradeComponentsDefaultsVersion: Number(payload.gradeComponentsDefaultsVersion) || 3,
                     gradesJson: JSON.stringify(payload.grades || {}),
                     attendanceJson: JSON.stringify(payload.attendance || {}),
                     updatedAt: new Date().toISOString()
