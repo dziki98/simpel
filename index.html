@@ -430,6 +430,99 @@
             border-radius: 0.85rem !important;
             box-shadow: 0 10px 24px -14px rgba(2, 6, 23, 0.5);
         }
+        @media (max-width: 639px) {
+            #section-dashboard { gap: 0.85rem !important; }
+            #section-dashboard .app-hero {
+                padding: 14px !important;
+                gap: 12px !important;
+                border-radius: 1.25rem !important;
+            }
+            #section-dashboard .app-hero > div:first-child {
+                width: 100%;
+                align-items: flex-start !important;
+                gap: 10px !important;
+            }
+            #section-dashboard .app-hero #dash-madrasah-logo {
+                width: 42px !important;
+                height: 42px !important;
+                flex: 0 0 42px;
+                border-radius: 13px !important;
+            }
+            #section-dashboard .app-hero > div:first-child > div:last-child {
+                flex: 1 1 0;
+                width: 0;
+                min-width: 0;
+            }
+            #dash-yayasan-nama {
+                font-size: 8px !important;
+                line-height: 1.35;
+                letter-spacing: 0.11em !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere;
+            }
+            #dash-madrasah-nama {
+                flex: 1 1 100%;
+                min-width: 0;
+                font-size: 16px !important;
+                line-height: 1.22;
+                white-space: normal !important;
+                overflow-wrap: anywhere;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                overflow: hidden;
+            }
+            #dash-tahun-ajaran { margin-top: 1px; }
+            #dash-npsn-nsm { font-size: 9px !important; line-height: 1.35; overflow-wrap: anywhere; }
+            #dash-identity-details {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                font-size: 10px !important;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+            #dash-identity-details strong { overflow-wrap: anywhere; }
+            #dash-badges-row { margin-top: 7px !important; }
+            #section-dashboard .app-hero > div:last-child {
+                width: 100%;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 8px !important;
+            }
+            #dash-filter-kelas { min-width: 0; width: 100%; }
+            #section-dashboard .app-hero > div:last-child button { padding: 8px 10px !important; }
+            .dashboard-stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 9px !important;
+            }
+            .app-stat-card {
+                min-width: 0;
+                padding: 12px !important;
+                border-radius: 17px !important;
+            }
+            .app-stat-card > div { gap: 6px; }
+            .app-stat-card > div > div:first-child { min-width: 0; }
+            .app-stat-card p { font-size: 9px !important; line-height: 1.35; }
+            .app-stat-card h4 { margin-top: 7px !important; font-size: 1.35rem !important; }
+            .app-stat-card > p { margin-top: 8px !important; }
+            .app-stat-card > div > div:last-child {
+                width: 2rem !important;
+                height: 2rem !important;
+                flex: 0 0 2rem;
+                border-radius: 0.7rem !important;
+            }
+            .app-stat-card > div > div:last-child i { width: 1rem !important; height: 1rem !important; }
+            #section-dashboard > .grid { gap: 10px !important; }
+            #section-dashboard .app-card:not(.app-stat-card) { border-radius: 1.1rem !important; }
+            #section-dashboard .app-card:not(.app-stat-card) > .p-5,
+            #section-dashboard .app-card:not(.app-stat-card).p-5 { padding: 14px !important; }
+            header.app-header { padding: 9px 11px !important; gap: 7px !important; }
+            header.app-header #page-title { font-size: 15px !important; }
+            header.app-header #page-subtitle { display: none; }
+            #cloud-status-badge { padding: 5px 7px !important; gap: 5px !important; font-size: 9px !important; }
+            #cloud-status-text { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        }
 
         /* Kartu statistik */
         .app-stat-card {
@@ -775,15 +868,14 @@
                             <div class="min-w-0">
                                 <p id="dash-yayasan-nama" class="text-[11px] font-semibold uppercase tracking-wider text-sky-100 truncate hidden"></p>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 id="dash-madrasah-nama" class="text-lg sm:text-xl font-bold tracking-tight truncate">Profil Madrasah Belum Diatur</h3>
+                                    <h3 id="dash-madrasah-nama" class="dash-school-title text-lg sm:text-xl font-bold tracking-tight truncate">Profil Madrasah Belum Diatur</h3>
                                     <span id="dash-tahun-ajaran" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 border border-white/20">-</span>
                                 </div>
                                 <p id="dash-npsn-nsm" class="text-[11px] font-mono text-sky-100/90 mt-0.5 hidden"></p>
-                                <p class="text-xs sm:text-sm text-teal-50 mt-1">
-                                    Kepala Madrasah: <strong id="dash-kepala-nama" class="text-white">-</strong>
-                                    <span class="mx-1.5 opacity-50">•</span>
-                                    Guru Pengampu: <strong id="dash-guru-nama" class="text-white">-</strong>
-                                </p>
+                                <div id="dash-identity-details" class="text-xs sm:text-sm text-teal-50 mt-1">
+                                    <span>Kepala Madrasah: <strong id="dash-kepala-nama" class="text-white">-</strong></span>
+                                    <span>Guru Pengampu: <strong id="dash-guru-nama" class="text-white">-</strong></span>
+                                </div>
                                 <div id="dash-badges-row" class="flex flex-wrap items-center gap-1.5 mt-2">
                                     <!-- Diisi otomatis via JS -->
                                 </div>
@@ -799,7 +891,7 @@
                     </div>
 
                     <!-- Kartu Statistik -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="dashboard-stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="app-card app-stat-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                             <div class="flex items-start justify-between">
                                 <div>
