@@ -229,6 +229,73 @@
             border-radius: 0.85rem !important;
         }
 
+        /* Menu utama mobile: navigasi bawah yang selalu terlihat */
+        @media (max-width: 767px) {
+            #sidebar.app-sidebar {
+                position: fixed !important;
+                inset: auto 10px max(10px, env(safe-area-inset-bottom)) 10px !important;
+                width: auto !important;
+                height: auto !important;
+                max-height: 76px;
+                min-height: 64px;
+                padding: 5px !important;
+                flex-direction: row !important;
+                transform: none !important;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                border-radius: 20px !important;
+                box-shadow: 0 16px 38px rgba(2, 8, 23, 0.3) !important;
+                overflow: hidden;
+            }
+            #sidebar.app-sidebar > div:first-child,
+            #sidebar.app-sidebar > div:last-child,
+            #sidebar-overlay { display: none !important; }
+            #sidebar.app-sidebar nav {
+                width: 100%;
+                display: flex !important;
+                flex: 1 1 auto !important;
+                align-items: stretch;
+                justify-content: space-around;
+                gap: 3px !important;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 0 !important;
+                scrollbar-width: none;
+            }
+            #sidebar.app-sidebar nav::-webkit-scrollbar { display: none; }
+            #sidebar.app-sidebar nav > p { display: none !important; }
+            #sidebar.app-sidebar .nav-btn {
+                min-width: 54px;
+                min-height: 52px;
+                flex: 1 1 0;
+                flex-direction: column !important;
+                justify-content: center;
+                gap: 4px !important;
+                padding: 5px 2px !important;
+                border-radius: 13px !important;
+                font-size: 9px !important;
+                line-height: 1.1;
+                white-space: nowrap;
+                transform: none !important;
+            }
+            #sidebar.app-sidebar .nav-btn span {
+                display: block !important;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                font-size: 8px;
+                line-height: 1.1;
+            }
+            #sidebar.app-sidebar .nav-btn.nav-active {
+                background: linear-gradient(135deg, #38bdf8, #2dd4bf 55%, #34d399) !important;
+                color: #052032 !important;
+                box-shadow: 0 4px 14px rgba(45, 212, 191, 0.28) !important;
+            }
+            #sidebar.app-sidebar .nav-btn.nav-active:hover { color: #052032 !important; }
+            #sidebar.app-sidebar .nav-btn:hover { transform: none !important; }
+            header.app-header button[onclick="toggleSidebar(true)"] { display: none !important; }
+            main { padding-bottom: 6.5rem !important; }
+        }
+
         /* ==========================================================
            HEADER / TOPBAR
            ========================================================== */
@@ -678,9 +745,8 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button type="button" id="account-button" onclick="goToLoginPage()" title="Masuk agar data tersinkron di semua perangkat" aria-label="Login atau atur akun" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">
-                        <i data-lucide="user-round" class="w-4 h-4"></i>
-                        <span id="account-button-label" class="hidden sm:inline truncate max-w-[8rem]">Masuk</span>
+                    <button type="button" id="account-button" onclick="goToLoginPage()" title="Masuk agar data tersinkron di semua perangkat" aria-label="Login atau atur akun" class="inline-flex items-center justify-center px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">
+                        <span id="account-button-label" class="truncate max-w-[8rem]">Masuk</span>
                     </button>
                     <!-- Tombol Mode Gelap / Terang -->
                     <button type="button" id="theme-toggle" onclick="toggleTheme()" title="Mode Gelap" aria-label="Ganti mode tampilan" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">

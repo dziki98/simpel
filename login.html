@@ -163,11 +163,6 @@
             <p class="form-intro">Masuk menggunakan akun yang sama untuk menyinkronkan data SIMPEL di semua perangkat.</p>
             <div id="auth-state-note" class="state-note">Menghubungkan ke Firebase Authentication...</div>
 
-            <div class="tabs" role="tablist" aria-label="Pilih metode akun">
-                <button type="button" id="tab-login" class="tab active" onclick="setMode('login')">Masuk</button>
-                <button type="button" id="tab-register" class="tab" onclick="setMode('register')">Daftar akun</button>
-            </div>
-
             <form id="login-form">
                 <div class="field">
                     <label for="email">Email</label>
@@ -184,10 +179,9 @@
             <div class="links">
                 <button id="reset-button" type="button" class="text-button" onclick="resetPassword()">Lupa kata sandi?</button>
                 <button id="logout-button" type="button" class="text-button logout-button" onclick="logoutFromLoginPage()">Keluar dari akun</button>
-                <a class="back-link" href="index.html">Kembali ke aplikasi</a>
             </div>
 
-            <p class="fineprint">Pada perangkat yang menyimpan data, pilih <strong>Daftar akun</strong> agar akun dan UID perangkat tetap terjaga. Di PC lain, pilih <strong>Masuk</strong> dengan email yang sama. Jangan bagikan kata sandi kepada siapa pun.</p>
+            <p class="fineprint">Gunakan email dan kata sandi yang sama pada semua perangkat. Jangan bagikan kata sandi kepada siapa pun.</p>
         </section>
     </main>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -219,10 +213,7 @@
             onAuthStateChanged,
             setPersistence,
             browserLocalPersistence,
-            signInAnonymously,
             signInWithEmailAndPassword,
-            linkWithCredential,
-            EmailAuthProvider,
             sendPasswordResetEmail,
             signOut
         } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
@@ -242,8 +233,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         let currentUser = null;
-        let mode = 'login';
-        let initialized = false;
 
         const noteEl = document.getElementById('auth-state-note');
         const formEl = document.getElementById('login-form');
@@ -259,22 +248,6 @@
             window.clearTimeout(toast.timer);
             toast.timer = window.setTimeout(() => toastEl.classList.remove('show'), 4800);
         }
-
-        function setMode(nextMode) {
-            mode = nextMode === 'register' ? 'register' : 'login';
-            if (mode === 'register' && currentUser && !currentUser.isAnonymous) mode = 'login';
-            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-            document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-            document.getElementById('tab-register').disabled = !!(currentUser && !currentUser.isAnonymous);
-            document.getElementById('form-title').textContent = mode === 'register' ? 'Buat akun SIMPEL' : 'Masuk ke SIMPEL';
-            document.getElementById('submit-label').textContent = mode === 'register' ? 'Daftar akun' : 'Masuk';
-            document.getElementById('form-help').textContent = mode === 'register'
-                ? 'Daftar dengan email. Pada perangkat anonim, UID dan data Firebase yang tersimpan akan tetap dipertahankan.'
-                : 'Masuk dengan akun email dan kata sandi yang sama di semua perangkat.';
-            document.getElementById('reset-button').style.display = mode === 'register' ? 'none' : '';
-            passwordEl.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
-        }
-        window.setMode = setMode;
 
         function hasMeaningfulCloudData(data) {
             if (!data) return false;
@@ -292,23 +265,20 @@
         function updateAuthState(user) {
             currentUser = user || null;
             const logoutButton = document.getElementById('logout-button');
-            const registerTab = document.getElementById('tab-register');
             const email = currentUser && currentUser.email ? currentUser.email : '';
             if (email) emailEl.value = email;
             if (logoutButton) logoutButton.style.display = email ? 'inline-block' : 'none';
-            if (registerTab) registerTab.disabled = !!(currentUser && !currentUser.isAnonymous);
             if (!noteEl) return;
             if (currentUser && !currentUser.isAnonymous) {
                 noteEl.classList.remove('warn');
                 noteEl.textContent = 'Sudah masuk sebagai ' + email + '. Akun ini dapat digunakan di perangkat lain.';
             } else if (currentUser) {
                 noteEl.classList.add('warn');
-                noteEl.textContent = 'Perangkat ini memakai akun sementara. Pilih “Daftar akun” untuk mempertahankan UID dan data perangkat sebelum memakai PC lain.';
+                noteEl.textContent = 'Perangkat ini memakai akun sementara. Masuk dengan akun email untuk membuka data lintas perangkat.';
             } else {
                 noteEl.classList.remove('warn');
                 noteEl.textContent = 'Belum masuk. Gunakan email dan kata sandi untuk membuka data bersama.';
             }
-            if (!initialized) setMode(mode);
         }
 
         async function initializeAuthPage() {
@@ -325,8 +295,6 @@
                         resolve();
                     });
                 });
-                initialized = true;
-                setMode('login');
             } catch (error) {
                 noteEl.textContent = 'Gagal memuat akun Firebase. Periksa koneksi internet lalu muat ulang halaman.';
                 noteEl.classList.add('warn');
@@ -344,42 +312,23 @@
             }
             submitButton.disabled = true;
             const oldText = document.getElementById('submit-label').textContent;
-            document.getElementById('submit-label').textContent = mode === 'register' ? 'Membuat akun…' : 'Memeriksa akun…';
+            document.getElementById('submit-label').textContent = 'Memeriksa akun…';
             try {
-                if (mode === 'register') {
-                    if (!auth.currentUser) {
-                        await signInAnonymously(auth);
-                        currentUser = auth.currentUser;
+                if (currentUser && currentUser.isAnonymous) {
+                    const anonymousState = await getDoc(doc(db, 'artifacts', APP_DATA_ID, 'users', currentUser.uid, 'eduadmin', 'state'));
+                    if (anonymousState.exists() && hasMeaningfulCloudData(anonymousState.data())) {
+                        throw Object.assign(new Error('Perangkat ini masih memiliki data pada akun sementara. Masuk dengan akun email akan berpindah jalur dan data itu tidak ikut terbawa. Jangan lanjutkan dulu.'), { code: 'app/anonymous-data-present' });
                     }
-                    if (!currentUser || !currentUser.isAnonymous) {
-                        throw Object.assign(new Error('Akun email sudah aktif. Gunakan Masuk di perangkat ini.'), { code: 'auth/link-requires-anonymous-user' });
-                    }
-                    const credential = EmailAuthProvider.credential(email, password);
-                    const linked = await linkWithCredential(currentUser, credential);
-                    if (linked.user.uid !== currentUser.uid) throw new Error('UID akun berubah dan data tidak saya pindahkan otomatis.');
-                    updateAuthState(linked.user);
-                    setMode('login');
-                    toast('Akun berhasil dibuat. UID dan data perangkat ini tetap sama.');
-                    window.setTimeout(() => { window.location.href = 'index.html'; }, 1000);
-                } else {
-                    if (currentUser && currentUser.isAnonymous) {
-                        const anonymousState = await getDoc(doc(db, 'artifacts', APP_DATA_ID, 'users', currentUser.uid, 'eduadmin', 'state'));
-                        if (anonymousState.exists() && hasMeaningfulCloudData(anonymousState.data())) {
-                            throw Object.assign(new Error('Perangkat ini masih memiliki data di akun sementara. Pilih “Daftar akun” agar data tersebut tetap tersambung.'), { code: 'app/anonymous-data-present' });
-                        }
-                    }
-                    const signedIn = await signInWithEmailAndPassword(auth, email, password);
-                    updateAuthState(signedIn.user);
-                    toast('Berhasil masuk. Mengarahkan ke data SIMPEL…');
-                    window.setTimeout(() => { window.location.href = 'index.html'; }, 650);
                 }
+                const signedIn = await signInWithEmailAndPassword(auth, email, password);
+                updateAuthState(signedIn.user);
+                toast('Berhasil masuk. Mengarahkan ke data SIMPEL…');
                 passwordEl.value = '';
+                window.setTimeout(() => { window.location.href = 'index.html'; }, 650);
             } catch (error) {
                 const code = error && error.code ? error.code : '';
                 let message = error && error.message ? error.message : 'Tidak dapat memproses akun.';
-                if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use') {
-                    message = 'Email sudah terdaftar. Pilih Masuk pada perangkat baru. Untuk menjaga data anonim perangkat ini, diperlukan migrasi akun.';
-                } else if (code === 'auth/weak-password') {
+                if (code === 'auth/weak-password') {
                     message = 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
                 } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
                     message = 'Email atau kata sandi tidak cocok.';
