@@ -312,8 +312,7 @@
             letter-spacing: -0.03em;
         }
         header.app-header #page-subtitle { color: var(--text-muted); }
-        #theme-toggle,
-        #account-button {
+        #theme-toggle {
             background: var(--surface) !important;
             border-color: var(--border-strong) !important;
             color: var(--text-soft) !important;
@@ -321,8 +320,7 @@
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
             transition: all 0.2s ease;
         }
-        #theme-toggle:hover,
-        #account-button:hover {
+        #theme-toggle:hover {
             color: var(--text) !important;
             border-color: rgba(14, 165, 233, 0.45) !important;
             transform: translateY(-1px);
@@ -745,9 +743,6 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button type="button" id="account-button" onclick="goToLoginPage()" title="Masuk agar data tersinkron di semua perangkat" aria-label="Login atau atur akun" class="inline-flex items-center justify-center px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">
-                        <span id="account-button-label" class="truncate max-w-[8rem]">Masuk</span>
-                    </button>
                     <!-- Tombol Mode Gelap / Terang -->
                     <button type="button" id="theme-toggle" onclick="toggleTheme()" title="Mode Gelap" aria-label="Ganti mode tampilan" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-sm transition-colors">
                         <span id="theme-icon-dark" class="inline-flex"><i data-lucide="moon" class="w-4 h-4"></i></span>
@@ -2159,17 +2154,8 @@
 
         function updateFirebaseAccountUI(account) {
             currentFirebaseAccount = account || null;
-            const buttonLabel = document.getElementById('account-button-label');
-            const accountButton = document.getElementById('account-button');
             const logoutButton = document.getElementById('sidebar-logout-button');
             const isAnonymous = !account || account.isAnonymous;
-
-            if (buttonLabel) buttonLabel.textContent = isAnonymous ? 'Masuk' : 'Akun';
-            if (accountButton) {
-                accountButton.title = isAnonymous
-                    ? 'Masuk agar data tersinkron di semua perangkat'
-                    : 'Kelola akun SIMPEL';
-            }
             if (logoutButton) logoutButton.classList.toggle('hidden', isAnonymous);
         }
 

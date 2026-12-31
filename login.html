@@ -77,9 +77,8 @@
         .primary:hover { transform:translateY(-1px); filter:saturate(1.08); box-shadow:0 16px 30px -14px rgba(14,165,233,.76); }
         .primary:disabled { opacity:.6; cursor:wait; transform:none; }
         .links { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:15px; }
-        .text-button,.back-link { padding:4px 0; border:0; background:transparent; color:#14799b; font-size:10px; font-weight:750; text-decoration:none; cursor:pointer; }
-        .text-button:hover,.back-link:hover { color:#075985; text-decoration:underline; }
-        .logout-button { display:none; color:#be123c; }
+        .text-button { padding:4px 0; border:0; background:transparent; color:#14799b; font-size:10px; font-weight:750; text-decoration:none; cursor:pointer; }
+        .text-button:hover { color:#075985; text-decoration:underline; }
         .fineprint { margin-top:26px; padding-top:16px; border-top:1px solid #e8eef3; color:#8492a2; font-size:9px; line-height:1.7; text-align:center; }
         .toast { position:fixed; right:20px; bottom:20px; z-index:5; max-width:min(420px,calc(100vw - 32px)); padding:13px 16px; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:#10243a; color:#fff; box-shadow:0 14px 35px rgba(15,35,60,.24); font-size:11px; line-height:1.5; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s ease; }
         .toast.show { opacity:1; transform:translateY(0); }
@@ -102,9 +101,8 @@
         html.dark .field input { background:#091426; border-color:rgba(100,116,139,.45); color:#e2e8f0; }
         html.dark .field input:focus { background:#0d1b30; border-color:#38bdf8; }
         html.dark .field input::placeholder { color:#6f8298; }
-        html.dark .text-button,html.dark .back-link { color:#67d8e8; }
-        html.dark .text-button:hover,html.dark .back-link:hover { color:#a5f3fc; }
-        html.dark .logout-button { color:#fda4af; }
+        html.dark .text-button { color:#67d8e8; }
+        html.dark .text-button:hover { color:#a5f3fc; }
         html.dark .fineprint { border-color:var(--line); color:#8093aa; }
         html.dark .mobile-brand strong { color:#f1f5f9; }
         html.dark .mobile-brand small { color:#9aadc1; }
@@ -178,7 +176,6 @@
 
             <div class="links">
                 <button id="reset-button" type="button" class="text-button" onclick="resetPassword()">Lupa kata sandi?</button>
-                <button id="logout-button" type="button" class="text-button logout-button" onclick="logoutFromLoginPage()">Keluar dari akun</button>
             </div>
 
             <p class="fineprint">Gunakan email dan kata sandi yang sama pada semua perangkat. Jangan bagikan kata sandi kepada siapa pun.</p>
@@ -214,8 +211,7 @@
             setPersistence,
             browserLocalPersistence,
             signInWithEmailAndPassword,
-            sendPasswordResetEmail,
-            signOut
+            sendPasswordResetEmail
         } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
@@ -264,10 +260,8 @@
 
         function updateAuthState(user) {
             currentUser = user || null;
-            const logoutButton = document.getElementById('logout-button');
             const email = currentUser && currentUser.email ? currentUser.email : '';
             if (email) emailEl.value = email;
-            if (logoutButton) logoutButton.style.display = email ? 'inline-block' : 'none';
             if (!noteEl) return;
             if (currentUser && !currentUser.isAnonymous) {
                 noteEl.classList.remove('warn');
@@ -356,17 +350,6 @@
             }
         }
         window.resetPassword = resetPassword;
-
-        async function logoutFromLoginPage() {
-            try {
-                await signOut(auth);
-                updateAuthState(null);
-                toast('Anda sudah keluar dari akun.');
-            } catch (error) {
-                toast('Gagal keluar dari akun: ' + (error.message || error), true);
-            }
-        }
-        window.logoutFromLoginPage = logoutFromLoginPage;
 
         initializeAuthPage();
     </script>
